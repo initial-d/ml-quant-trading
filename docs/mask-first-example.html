@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Why masking before rolling matters — ml-quant-trading</title>
+  <meta name="description" content="A four-day worked example showing how a limit-move observation can affect a later rolling factor when exclusion is applied after computation.">
+  <link rel="canonical" href="https://initial-d.github.io/ml-quant-trading/mask-first-example.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Why masking before rolling matters">
+  <meta property="og:description" content="A small, auditable example of the mask-first factor protocol used by ml-quant-trading.">
+  <meta property="og:url" content="https://initial-d.github.io/ml-quant-trading/mask-first-example.html">
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; line-height: 1.65; color: #17232c; background: #f7faf9; }
+    body { margin: 0; }
+    main { max-width: 780px; margin: auto; padding: 3rem 1.5rem 5rem; }
+    h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.2; }
+    h2 { margin-top: 2.5rem; }
+    a { color: #075c69; text-underline-offset: .18em; }
+    .eyebrow, .muted { color: #52616b; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; background: white; }
+    th, td { border: 1px solid #d7dee4; padding: .65rem .8rem; text-align: left; }
+    th { background: #e9f1ef; }
+    .excluded { background: #fff3dc; }
+    .result { border-left: 4px solid #0f7b63; padding: .7rem 1rem; background: #e9f1ef; }
+    code { background: #e8eeee; padding: .1rem .3rem; }
+  </style>
+</head>
+<body>
+<main>
+  <p class="eyebrow"><a href="./">ml-quant-trading</a> / Worked example</p>
+  <h1>Why masking before rolling matters</h1>
+  <p>Suppose a research policy excludes the day 3 close from factor inputs because it sits at an explicitly supplied price limit. The close is still an observed price. This example compares two ways to calculate a three-day moving average on day 4.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Day</th><th>Observed close</th><th>Factor input allowed?</th><th>Reason</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>100</td><td>Not in day 4 window</td><td>Sets the prior close</td></tr>
+        <tr><td>2</td><td>100</td><td>Yes</td><td>Inside supplied limits</td></tr>
+        <tr class="excluded"><td>3</td><td>110</td><td>No</td><td>Illustrative limit-up close</td></tr>
+        <tr><td>4</td><td>102</td><td>Yes</td><td>Inside supplied limits</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h2>Day 4 calculation</h2>
+  <p>Calculate first and exclude only the day 3 output: <strong>(100 + 110 + 102) / 3 = 104</strong>. The day 4 factor still contains the excluded day 3 input.</p>
+  <p class="result">Exclude the day 3 input before rolling: <strong>(100 + 102) / 2 = 101</strong>. The window uses its two remaining valid observations.</p>
+  <p>The project's <a href="https://github.com/initial-d/ml-quant-trading/blob/main/src/mlquant/features/tensor_factors.py"><code>ts_mean</code></a> divides by the count of valid observations in each window. <a href="https://github.com/initial-d/ml-quant-trading/blob/main/src/mlquant/features/bias.py"><code>apply_limit_mask</code></a> passes the exclusion mask into factor computation, so later windows do not read the excluded close.</p>
+  <h2>What this does and does not establish</h2>
+  <p>This is an arithmetic illustration of a chosen factor-input policy. It does not show that the observed close was erroneous, that a particular order could or could not fill, or that the resulting factor is profitable. Historical return labels and held-position P&amp;L use their own validity rules. See the <a href="mask_contract.md">mask contract</a>, <a href="paper.html">paper</a>, and <a href="research_card.md">research card</a> for the full scope.</p>
+</main>
+</body>
+</html>
