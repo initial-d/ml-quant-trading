@@ -325,6 +325,14 @@
       white-space: nowrap;
     }
 
+    .arena-note {
+      margin: 0;
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--line);
+      background: #fff9ed;
+      color: #493b23;
+    }
+
     .scoreboard {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -668,7 +676,7 @@
       </p>
       <div class="actions">
         <a class="button" href="https://github.com/initial-d/ml-quant-trading">View repository</a>
-        <a class="button secondary" href="https://github.com/initial-d/ml-quant-trading/releases/tag/v0.3.0">Install v0.3.0</a>
+        <a class="button secondary" href="https://pypi.org/project/mlquantx/">Install mlquantx</a>
         <a class="button secondary" href="paper.html">Read the paper</a>
         <a class="button secondary" href="https://colab.research.google.com/github/initial-d/ml-quant-trading/blob/main/notebooks/quickstart_colab.ipynb">Run in Colab</a>
       </div>
@@ -696,17 +704,25 @@
           <div>
             <h2>Research Arena</h2>
             <p>
-              A compact view of the current validation surface: which data
-              routes run, what each report is allowed to prove, and where the
-              next useful community submissions should land.
+              An archive of documented data routes, engineering checks, and
+              provider blockers. Read the current validation status before
+              interpreting historical public-data results.
             </p>
           </div>
-          <span class="arena-status">Validation-first baseline</span>
+          <span class="arena-status">Historical evidence archive</span>
         </div>
+
+        <p class="arena-note">
+          The July 2026 public-data figures predate corrections to limit-move
+          masking, halt returns, and signal-date availability. They have not
+          been revalidated under the corrected protocol. See the
+          <a href="validation_dashboard.md">validation dashboard</a> for the
+          current status and original reports.
+        </p>
 
         <div class="scoreboard" aria-label="Arena summary">
           <div class="score">
-            <strong>4 public lanes</strong>
+            <strong>4 recorded cases</strong>
             <span>Synthetic, Baostock, yfinance mini, and ETF-50 blocker notes.</span>
           </div>
           <div class="score">
@@ -715,7 +731,7 @@
           </div>
           <div class="score">
             <strong>Bootstrap CIs</strong>
-            <span>Reports include uncertainty estimates instead of single-number claims.</span>
+            <span>The documented validation harness supports uncertainty estimates.</span>
           </div>
           <div class="score">
             <strong>Open reports</strong>
@@ -729,7 +745,7 @@
               <tr>
                 <th>Lane</th>
                 <th>Data route</th>
-                <th>Current evidence</th>
+                <th>Recorded evidence</th>
                 <th>Interpretation</th>
                 <th>Status</th>
               </tr>
@@ -769,8 +785,8 @@
 
         <div class="arena-actions">
           <a class="arena-action" href="https://github.com/initial-d/ml-quant-trading/blob/main/docs/validation_digest_20260720.md">
-            <strong>Read the digest</strong>
-            <span>Release-level summary of the validation surface.</span>
+            <strong>Read the July 2026 digest</strong>
+            <span>Archived release-level summary of these cases.</span>
           </a>
           <a class="arena-action" href="https://github.com/initial-d/ml-quant-trading/discussions/13">
             <strong>Submit a run</strong>
@@ -806,12 +822,12 @@
             <span>factor dimensions across Alpha101-style and legacy families</span>
           </div>
           <div class="metric">
-            <b>3</b>
-            <span>data routes: synthetic, yfinance, and Baostock A-share panels</span>
+            <b>4</b>
+            <span>data routes: synthetic, yfinance, Baostock, and AkShare</span>
           </div>
           <div class="metric">
-            <b>v0.3.0</b>
-            <span>agent benchmark challenge and reproducibility release</span>
+            <b>v0.4.1</b>
+            <span>latest documented package release; see PyPI for current version</span>
           </div>
           <div class="metric">
             <b>MIT</b>
@@ -873,7 +889,7 @@
           </article>
         </div>
         <div class="actions">
-          <a class="button" href="https://github.com/initial-d/ml-quant-trading/blob/main/docs/validation_digest_20260720.md">Validation digest</a>
+          <a class="button" href="validation_dashboard.md">Current validation status</a>
           <a class="button secondary" href="https://github.com/initial-d/ml-quant-trading/blob/main/docs/public_data_validation.md">Public-data validation guide</a>
         </div>
       </div>
