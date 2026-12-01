@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>为什么要先屏蔽、再计算滚动因子 — ml-quant-trading</title>
+  <meta name="description" content="用四天收盘价说明：涨跌停观测如果在滚动计算之后才被排除，仍可能影响后续日期的因子值。">
+  <link rel="canonical" href="https://initial-d.github.io/ml-quant-trading/mask-first-example.zh-CN.html">
+  <link rel="alternate" hreflang="en" href="https://initial-d.github.io/ml-quant-trading/mask-first-example.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://initial-d.github.io/ml-quant-trading/mask-first-example.zh-CN.html">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="为什么要先屏蔽、再计算滚动因子">
+  <meta property="og:description" content="四天数字算例，解释 ml-quant-trading 的 mask-first 因子输入口径。">
+  <meta property="og:url" content="https://initial-d.github.io/ml-quant-trading/mask-first-example.zh-CN.html">
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; line-height: 1.7; color: #17232c; background: #f7faf9; }
+    body { margin: 0; }
+    main { max-width: 780px; margin: auto; padding: 3rem 1.5rem 5rem; }
+    h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.2; }
+    h2 { margin-top: 2.5rem; }
+    a { color: #075c69; text-underline-offset: .18em; }
+    .eyebrow { color: #52616b; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; background: white; }
+    th, td { border: 1px solid #d7dee4; padding: .65rem .8rem; text-align: left; }
+    th { background: #e9f1ef; }
+    .excluded { background: #fff3dc; }
+    .result { border-left: 4px solid #0f7b63; padding: .7rem 1rem; background: #e9f1ef; }
+    code { background: #e8eeee; padding: .1rem .3rem; }
+  </style>
+</head>
+<body>
+<main>
+  <p class="eyebrow"><a href="./">ml-quant-trading</a> / 数字算例 · <a lang="en" href="mask-first-example.html">English</a></p>
+  <h1>为什么要先屏蔽、再计算滚动因子</h1>
+  <p>假设某项研究规则要求：第 3 天的收盘价触及明确给定的涨停价，因此不能作为因子输入。这个收盘价依然是真实观测值；这里只比较两种计算第 4 天三日均值的方式。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>日期</th><th>观测收盘价</th><th>可作为因子输入？</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>第 1 天</td><td>100</td><td>不在第 4 天窗口内</td><td>作为前一日收盘价</td></tr>
+        <tr><td>第 2 天</td><td>100</td><td>可以</td><td>位于给定的价格限制之内</td></tr>
+        <tr class="excluded"><td>第 3 天</td><td>110</td><td>不可以</td><td>示意性的涨停收盘价</td></tr>
+        <tr><td>第 4 天</td><td>102</td><td>可以</td><td>位于给定的价格限制之内</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <h2>计算第 4 天的因子值</h2>
+  <p>如果先计算滚动均值、只屏蔽第 3 天的因子输出，第 4 天仍会读到被排除的第 3 天输入：<strong>(100 + 110 + 102) / 3 = 104</strong>。</p>
+  <p class="result">如果先屏蔽第 3 天的输入，再计算滚动均值：<strong>(100 + 102) / 2 = 101</strong>。窗口只使用剩余的两个有效观测。</p>
+  <p>仓库中的 <a href="https://github.com/initial-d/ml-quant-trading/blob/main/src/mlquant/features/tensor_factors.py"><code>ts_mean</code></a> 使用窗口内有效观测的数量作为分母；<a href="https://github.com/initial-d/ml-quant-trading/blob/main/src/mlquant/features/bias.py"><code>apply_limit_mask</code></a> 将排除掩码传入因子计算，使后续窗口不再读取被排除的收盘价。</p>
+  <h2>这个算例能说明什么</h2>
+  <p>这只是选定因子输入规则下的算术示例。它不表示观测收盘价有误，也不能证明某笔订单是否能够成交，更不能证明因子有收益。历史收益标签与已持仓盈亏各有自己的有效性规则。完整边界见<a href="mask_contract.md">掩码契约</a>、<a href="paper.html">论文页面</a>及<a href="research_card.md">研究说明</a>。</p>
+</main>
+</body>
+</html>
