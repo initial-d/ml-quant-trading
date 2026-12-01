@@ -6,6 +6,8 @@
   <title>Why masking before rolling matters — ml-quant-trading</title>
   <meta name="description" content="A four-day worked example showing how a limit-move observation can affect a later rolling factor when exclusion is applied after computation.">
   <link rel="canonical" href="https://initial-d.github.io/ml-quant-trading/mask-first-example.html">
+  <link rel="alternate" hreflang="en" href="https://initial-d.github.io/ml-quant-trading/mask-first-example.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://initial-d.github.io/ml-quant-trading/mask-first-example.zh-CN.html">
   <meta property="og:type" content="article">
   <meta property="og:title" content="Why masking before rolling matters">
   <meta property="og:description" content="A small, auditable example of the mask-first factor protocol used by ml-quant-trading.">
@@ -29,7 +31,7 @@
 </head>
 <body>
 <main>
-  <p class="eyebrow"><a href="./">ml-quant-trading</a> / Worked example</p>
+  <p class="eyebrow"><a href="./">ml-quant-trading</a> / Worked example · <a lang="zh-CN" href="mask-first-example.zh-CN.html">简体中文</a></p>
   <h1>Why masking before rolling matters</h1>
   <p>Suppose a research policy excludes the day 3 close from factor inputs because it sits at an explicitly supplied price limit. The close is still an observed price. This example compares two ways to calculate a three-day moving average on day 4.</p>
   <div class="table-wrap">

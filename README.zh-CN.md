@@ -32,6 +32,11 @@ v0.4.0 已将 Demo 评估改为按时间留出的样本外区间。公开数据�
 `python -m pip install --upgrade 'mlquantx[data]'`；旧版 A 股或含停牌报告需要重跑。
 这些是工程正确性改进，不是新增收益证据。
 
+想直观看出为何要在计算滚动因子**之前**屏蔽涨跌停观测，可看
+[四天数字算例](https://initial-d.github.io/ml-quant-trading/mask-first-example.zh-CN.html)：
+先算后屏蔽得到 104，先屏蔽再计算得到 101。这只说明因子输入口径的差异，
+不证明收益或实际成交情况。
+
 Demo 跑通后，可以继续[查看 benchmark](docs/benchmark_board.md)或
 [提交一次复现报告](https://github.com/initial-d/ml-quant-trading/issues/new?template=reproduction_report.yml)。
 如果这个基线对你有用，点个 Star 也能帮助其他研究者找到它。
