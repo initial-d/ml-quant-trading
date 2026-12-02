@@ -1,6 +1,6 @@
 # `scripts/` — orchestration helpers around the `mlquant` package
 
-Each script is a thin Click CLI that wires `mlquant` modules into a
+Most scripts are thin Click CLIs that wire `mlquant` modules into a
 specific reproduction or ablation. All useful pipelines are also
 available as `mlquant <subcommand>`; these helpers exist for the
 ablations referenced from `docs/reproducing_paper.md`.
@@ -11,6 +11,7 @@ ablations referenced from `docs/reproducing_paper.md`.
 | `plot_frontier.py`      | Sweep α and plot the efficient frontier (matplotlib optional dep).     |
 | `benchmark_tensor_factors.py` | Benchmark tensor primitives and a small factor subset on CPU/GPU. |
 | `technical_pipeline_audit.py` | Verify catalogue shape, determinism, mask isolation, label boundaries, lagged execution, and cost arithmetic. |
+| `reproduce_mask_first_example.py` | Recheck the four-day limit-mask arithmetic with `apply_limit_mask` and `ts_mean`; no market-data download. |
 | `public_data_validation.py` | Run public-data walk-forward validation with baseline and cost-sensitivity comparisons. |
 | `audit_validation_report.py` | Audit validation `summary.json` files for reproducibility quality. |
 | `aggregate_validation_reports.py` | Aggregate validation `summary.json` files into Markdown/CSV leaderboards. |
