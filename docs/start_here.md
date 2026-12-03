@@ -159,6 +159,7 @@ Good current entry points:
 
 - [Collect community CPU/GPU benchmark results](https://github.com/initial-d/ml-quant-trading/issues/7)
 - [Submit a structured Colab or local reproduction report](https://github.com/initial-d/ml-quant-trading/issues/new?template=reproduction_report.yml)
+- [提交中文 Colab 或本地复现报告](https://github.com/initial-d/ml-quant-trading/issues/new?template=reproduction_report_zh.yml)
 - [Follow the reproducibility contract](reproducibility_contract.md) when reporting benchmark or validation evidence
 - [Join the Agent Quant Benchmark Challenge](https://github.com/initial-d/ml-quant-trading/discussions/66) for agent, DSH, or redacted private-evaluation reports
 - [Pair on a public-data validation or benchmark contribution](https://github.com/initial-d/ml-quant-trading/issues/22)
