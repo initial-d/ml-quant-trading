@@ -1,0 +1,99 @@
+name: 复现报告（简体中文）
+description: 分享零行情账号 Colab 或本地合成数据 Demo 的成功、失败或警告结果。
+title: "[复现] "
+labels: ["reproducibility", "community"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢运行项目。成功、失败和带警告的结果都有价值；请尽量在同一次运行后填写。
+        这张表单记录的是**合成数据工程冒烟测试**，不能用来证明投资收益。
+        公开行情验证请使用 [公开数据验证表单](https://github.com/initial-d/ml-quant-trading/issues/new?template=public_data_validation.yml)；
+        benchmark 请参考 [复现契约](https://github.com/initial-d/ml-quant-trading/blob/main/docs/reproducibility_contract.md)。
+        可核查的报告可能在 README 社区证据部分署名。
+
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: 运行结果
+      description: 零行情账号 Colab 或本地 `mlquant demo` 是否完成？
+      options:
+        - 成功完成
+        - 运行失败
+        - 完成但有警告
+    validations:
+      required: true
+
+  - type: input
+    id: commit
+    attributes:
+      label: Commit SHA
+      description: 粘贴 Notebook 打印的 commit；本地源码运行可执行 `git rev-parse --short HEAD`。
+      placeholder: 2bc2897
+    validations:
+      required: true
+
+  - type: dropdown
+    id: entrypoint
+    attributes:
+      label: 运行入口
+      options:
+        - Google Colab Quick Start
+        - 本地 `mlquant demo`
+        - 其他已记录的合成数据复现
+    validations:
+      required: true
+
+  - type: textarea
+    id: command
+    attributes:
+      label: 精确命令与配置
+      description: 粘贴实际执行的命令，包括配置文件或参数；Colab 的环境信息单元会打印 `mlquant demo`。
+      placeholder: mlquant demo
+      render: bash
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: 运行环境
+      description: 填写 Notebook 或本地输出中的系统、Python、PyTorch 和 CPU/GPU 信息。
+      placeholder: |
+        运行位置/系统：Google Colab 或本地 OS
+        Python：
+        PyTorch：
+        CPU：
+        GPU：
+        CUDA 可用：
+    validations:
+      required: true
+
+  - type: textarea
+    id: report
+    attributes:
+      label: 生成报告或失败输出
+      description: 成功时粘贴 `artifacts/small/summary.md`；失败时粘贴最短的有效报错，以及失败的单元格或命令。
+      render: markdown
+    validations:
+      required: true
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: 补充说明
+      description: 记录警告、重试、本地改动、依赖状态、工作区是否有未提交改动，以及其他复现限制。
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: confirmation
+    attributes:
+      label: 提交前核对
+      options:
+        - label: 我已从粘贴的输出中移除令牌、账号标识、私人路径等敏感信息。
+          required: true
+        - label: 我保留了实际输出，没有为了让结果更好看而修改指标。
+          required: true
+        - label: 我理解本项目仅供研究和教学；合成 Demo 与回测不构成投资建议或收益证据。
+          required: true

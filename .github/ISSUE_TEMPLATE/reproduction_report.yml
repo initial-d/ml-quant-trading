@@ -10,6 +10,8 @@ body:
         useful. Complete this form from the same session when possible; accepted
         reports may be credited in the README Community Evidence section.
         For benchmark or validation evidence, see docs/reproducibility_contract.md.
+        This form is for the synthetic demo; use the public-data validation
+        form for provider-backed runs.
 
   - type: dropdown
     id: outcome
@@ -40,6 +42,16 @@ body:
         - Google Colab quickstart
         - Local `mlquant demo`
         - Other documented reproduction
+    validations:
+      required: true
+
+  - type: textarea
+    id: command
+    attributes:
+      label: Exact command and config
+      description: Paste the command you ran, including any config or flags. The Colab quickstart prints `mlquant demo` in its environment cell.
+      placeholder: mlquant demo
+      render: bash
     validations:
       required: true
 

@@ -38,7 +38,7 @@ v0.4.0 已将 Demo 评估改为按时间留出的样本外区间。公开数据�
 不证明收益或实际成交情况。
 
 Demo 跑通后，可以继续[查看 benchmark](docs/benchmark_board.md)或
-[提交一次复现报告](https://github.com/initial-d/ml-quant-trading/issues/new?template=reproduction_report.yml)。
+[提交一次复现报告](https://github.com/initial-d/ml-quant-trading/issues/new?template=reproduction_report_zh.yml)。
 如果这个基线对你有用，点个 Star 也能帮助其他研究者找到它。
 
 | 213 个因子 | 4 条数据路径 | 100+ 个测试 | 可复现 benchmark |
@@ -55,10 +55,10 @@ Demo 跑通后，可以继续[查看 benchmark](docs/benchmark_board.md)或
 · [**量化 Jev 决策面**](docs/article_zh_quant_jev_portfolio_decision.md)
 · [**体验数据集与模型**](docs/huggingface_artifacts.md)
 · [**阅读论文**](https://arxiv.org/abs/2507.07107)
-· [**提交一次复现报告**](https://github.com/initial-d/ml-quant-trading/issues/new?template=reproduction_report.yml)
+· [**提交一次复现报告**](https://github.com/initial-d/ml-quant-trading/issues/new?template=reproduction_report_zh.yml)
 
 > **参与复现：**打开零行情账号 Colab 跑一次，把自动生成的报告、
-> 运行环境和 commit SHA 填入[结构化报告表单](https://github.com/initial-d/ml-quant-trading/issues/new?template=reproduction_report.yml)。
+> 运行环境、精确命令和 commit SHA 填入[中文结构化报告表单](https://github.com/initial-d/ml-quant-trading/issues/new?template=reproduction_report_zh.yml)。
 > 成功和失败结果都欢迎；Agent、DSH 和脱敏私有评估可参加当前的
 > [Agent Quant Benchmark Challenge](https://github.com/initial-d/ml-quant-trading/discussions/66)。
 
@@ -79,7 +79,7 @@ Demo 跑通后，可以继续[查看 benchmark](docs/benchmark_board.md)或
 | 检查可下载产物 | [Hugging Face 数据集](https://huggingface.co/datasets/dddyym/ml-quant-trading-synthetic) · [MLP 模型](https://huggingface.co/dddyym/ml-quant-trading-synthetic-mlp) | 由确定性 Quick Start 导出的 10 万行 synthetic 数据和 213 输入模型；不含真实或专有行情 |
 | 查看真实公开数据结果 | [CSI 300 验证看板](docs/validation_dashboard.md) | 成本敏感性、换手率、基线与复现命令 |
 | 理解研究结论边界 | [Research Card](docs/research_card.md) | 适用范围、非目标、数据假设与已知限制 |
-| 贡献一次运行结果 | [复现报告表单](https://github.com/initial-d/ml-quant-trading/issues/new?template=reproduction_report.yml) | 跑 Colab、结构化提交报告并获得 README 署名 |
+| 贡献一次运行结果 | [中文复现报告表单](https://github.com/initial-d/ml-quant-trading/issues/new?template=reproduction_report_zh.yml) | 跑 Colab、结构化提交报告并获得 README 署名 |
 
 ## 归档公开验证（2026-07-29）
 
@@ -105,7 +105,7 @@ Demo 跑通后，可以继续[查看 benchmark](docs/benchmark_board.md)或
 
 这些结果链接到原始 PR，便于检查环境、命令、限制和评审过程。你也可以
 [打开零账号 Colab，运行并提交生成的报告](https://colab.research.google.com/github/initial-d/ml-quant-trading/blob/main/notebooks/quickstart_colab.ipynb)。
-运行结果请用[结构化复现报告表单](https://github.com/initial-d/ml-quant-trading/issues/new?template=reproduction_report.yml)提交；Agent、DSH 和脱敏私有评估请参阅 [Agent Quant Benchmark Challenge](https://github.com/initial-d/ml-quant-trading/discussions/66)。
+合成 Demo 的运行结果请用[中文结构化复现报告表单](https://github.com/initial-d/ml-quant-trading/issues/new?template=reproduction_report_zh.yml)提交；公开行情验证请用[公开数据验证表单](https://github.com/initial-d/ml-quant-trading/issues/new?template=public_data_validation.yml)。Agent、DSH 和脱敏私有评估请参阅 [Agent Quant Benchmark Challenge](https://github.com/initial-d/ml-quant-trading/discussions/66)。
 
 ## 研究与教学用途声明
 
