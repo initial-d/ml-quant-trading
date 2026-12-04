@@ -107,6 +107,7 @@ concrete way to inspect and extend a full factor-to-backtest workflow:
 The mask-first protocol propagates a chosen exclusion policy through rolling
 factor windows. An observed price at a limit can still be valid for a return
 label or held-position P&L; see the [four-day worked example](https://initial-d.github.io/ml-quant-trading/mask-first-example.html)
+([run it in Colab](https://colab.research.google.com/github/initial-d/ml-quant-trading/blob/main/notebooks/mask_first_colab.ipynb))
 and [mask contract](docs/mask_contract.md).
 Use the [citation conversion guide](docs/citation_conversion.md) with that
 implementation boundary in mind.

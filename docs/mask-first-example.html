@@ -51,6 +51,7 @@
   <p class="result">Exclude the day 3 input before rolling: <strong>(100 + 102) / 2 = 101</strong>. The window uses its two remaining valid observations.</p>
   <p>The project's <a href="https://github.com/initial-d/ml-quant-trading/blob/main/src/mlquant/features/tensor_factors.py"><code>ts_mean</code></a> divides by the count of valid observations in each window. <a href="https://github.com/initial-d/ml-quant-trading/blob/main/src/mlquant/features/bias.py"><code>apply_limit_mask</code></a> passes the exclusion mask into factor computation, so later windows do not read the excluded close.</p>
   <h2>Check it with the code</h2>
+  <p><a href="https://colab.research.google.com/github/initial-d/ml-quant-trading/blob/main/notebooks/mask_first_colab.ipynb">Run this example in Colab</a> to inspect the factor-input mask and both values without a local setup. The notebook records the repository commit and runtime used.</p>
   <p>From a source checkout, install the package and run the <a href="https://github.com/initial-d/ml-quant-trading/blob/main/scripts/reproduce_mask_first_example.py">four-day reproduction script</a>. It uses only the four values above and explicit illustrative price limits; it does not download market data.</p>
   <pre><code>python -m pip install --upgrade pip
 python -m pip install -e .
