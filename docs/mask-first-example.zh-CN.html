@@ -51,6 +51,7 @@
   <p class="result">如果先屏蔽第 3 天的输入，再计算滚动均值：<strong>(100 + 102) / 2 = 101</strong>。窗口只使用剩余的两个有效观测。</p>
   <p>仓库中的 <a href="https://github.com/initial-d/ml-quant-trading/blob/main/src/mlquant/features/tensor_factors.py"><code>ts_mean</code></a> 使用窗口内有效观测的数量作为分母；<a href="https://github.com/initial-d/ml-quant-trading/blob/main/src/mlquant/features/bias.py"><code>apply_limit_mask</code></a> 将排除掩码传入因子计算，使后续窗口不再读取被排除的收盘价。</p>
   <h2>用仓库代码复核</h2>
+  <p>可以<a href="https://colab.research.google.com/github/initial-d/ml-quant-trading/blob/main/notebooks/mask_first_colab.ipynb">在 Colab 中运行这个算例</a>，无需本地安装；Notebook 会打印本次使用的仓库 commit 和运行环境。</p>
   <p>在源码目录安装包后，运行<a href="https://github.com/initial-d/ml-quant-trading/blob/main/scripts/reproduce_mask_first_example.py">四天复核脚本</a>。脚本只使用上面的四个数值和示意性的明确涨跌停价，不下载行情数据。</p>
   <pre><code>python -m pip install --upgrade pip
 python -m pip install -e .
