@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>机器学习增强的多因子量化交易 — 论文与复核入口</title>
+  <meta name="description" content="论文、源码与四天算例：了解 mask-first 因子输入规则，以及合成数据、公开数据和专有数据的复现边界。">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://initial-d.github.io/ml-quant-trading/paper.zh-CN.html">
+  <link rel="alternate" hreflang="en" href="https://initial-d.github.io/ml-quant-trading/paper.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://initial-d.github.io/ml-quant-trading/paper.zh-CN.html">
+  <meta name="citation_title" content="Machine Learning Enhanced Multi-Factor Quantitative Trading: A Cross-Sectional Portfolio Optimization Approach with Bias Correction">
+  <meta name="citation_author" content="Du, Yimin">
+  <meta name="citation_date" content="2025/06/02">
+  <meta name="citation_publication_date" content="2025/06/02">
+  <meta name="citation_doi" content="10.48550/arXiv.2507.07107">
+  <meta name="citation_arxiv_id" content="2507.07107">
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2507.07107">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="机器学习增强的多因子量化交易：论文与复核入口">
+  <meta property="og:description" content="了解 mask-first 因子输入规则、四天算例和复现边界。">
+  <meta property="og:url" content="https://initial-d.github.io/ml-quant-trading/paper.zh-CN.html">
+  <meta property="og:image" content="https://initial-d.github.io/ml-quant-trading/assets/mask-first-preview.zh-CN.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="四天算例：第 4 天滚动均值，先算后排除为 104，先排除第 3 天输入再算为 101；仅说明因子输入规则。">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; line-height: 1.7; color: #17232c; background: #f7faf9; }
+    body { margin: 0; }
+    main { max-width: 760px; margin: auto; padding: 3rem 1.5rem 5rem; }
+    h1 { font-size: clamp(2rem, 5vw, 3rem); line-height: 1.3; margin: .7rem 0; }
+    h2 { margin-top: 2.5rem; }
+    a { color: #075c69; text-underline-offset: .18em; }
+    .eyebrow, .byline { color: #52616b; }
+    .links { display: flex; flex-wrap: wrap; gap: .6rem 1.5rem; margin: 1.5rem 0; }
+    .note { background: #e9f1ef; border-left: 4px solid #0f7b63; padding: .7rem 1rem; }
+  </style>
+</head>
+<body>
+<main>
+  <p class="eyebrow"><a href="./">ml-quant-trading</a> / 论文 · <a lang="en" href="paper.html">English</a></p>
+  <h1>机器学习增强的多因子量化交易：采用偏差修正的横截面投资组合优化方法</h1>
+  <p class="byline">Yimin Du · 首次提交于 2025 年 6 月 2 日 · arXiv:2507.07107</p>
+  <nav class="links" aria-label="论文资源">
+    <a href="https://arxiv.org/abs/2507.07107">阅读 arXiv 论文</a>
+    <a href="https://arxiv.org/pdf/2507.07107">下载 PDF</a>
+    <a href="https://github.com/initial-d/ml-quant-trading">查看源码</a>
+    <a href="reproducing_paper.md">复现指南（英文）</a>
+    <a href="mask-first-example.zh-CN.html">四天数字算例</a>
+  </nav>
+  <h2>研究问题</h2>
+  <p>论文研究 A 股涨跌停观测如何在组合筛选之前进入滚动因子，并介绍先设定因子输入掩码、再计算滚动因子的研究管线。仓库公开了因子构建、模型基线、组合优化与回测的实现。</p>
+  <h2>从一个可复核的算例开始</h2>
+  <p><a href="mask-first-example.zh-CN.html">四天数字算例</a>使用明确给定的收盘价：如果先计算、只排除第 3 天的因子输出，第 4 天均值为 104；如果先排除第 3 天的输入、再计算，第 4 天均值为 101。可以<a href="https://colab.research.google.com/github/initial-d/ml-quant-trading/blob/main/notebooks/mask_first_colab.ipynb">在 Colab 运行算例</a>，检查掩码与计算过程。</p>
+  <p class="note">仓库提供合成数据和公开数据研究路径，但不分发论文使用的专有 A 股数据。历史公开数据结果及协议限制见<a href="validation_dashboard.md">验证看板</a>；论文式复现所需的数据和步骤见<a href="reproducing_paper.md">复现指南</a>。</p>
+  <p>四天算例只说明一种因子输入规则，不证明策略收益或订单能够成交。观测价格、因子输入、收益标签与持仓盈亏各有不同的有效性规则；详见<a href="mask_contract.md">掩码契约</a>和<a href="research_card.md">研究说明</a>。</p>
+  <h2>引用与实现</h2>
+  <p>研究贡献请引用 <a href="https://doi.org/10.48550/arXiv.2507.07107">arXiv 论文（DOI: 10.48550/arXiv.2507.07107）</a>。仓库另有<a href="https://github.com/initial-d/ml-quant-trading/blob/main/CITATION.cff">机器可读引用元数据</a>，便于区分论文与软件实现。</p>
+</main>
+</body>
+</html>

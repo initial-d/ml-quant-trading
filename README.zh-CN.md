@@ -55,6 +55,7 @@ Demo 跑通后，可以继续[查看 benchmark](docs/benchmark_board.md)或
 · [**量化 Jev 决策面**](docs/article_zh_quant_jev_portfolio_decision.md)
 · [**体验数据集与模型**](docs/huggingface_artifacts.md)
 · [**阅读论文**](https://arxiv.org/abs/2507.07107)
+· [**中文论文导读**](https://initial-d.github.io/ml-quant-trading/paper.zh-CN.html)
 · [**提交一次复现报告**](https://github.com/initial-d/ml-quant-trading/issues/new?template=reproduction_report_zh.yml)
 
 > **参与复现：**打开零行情账号 Colab 跑一次，把自动生成的报告、
