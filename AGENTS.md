@@ -85,3 +85,15 @@ When adding or summarizing a new result:
 
 If a result cannot be reproduced, preserve the failure details instead of
 rewriting the run as a success.
+
+## Documentation Hygiene
+
+- Update an existing reader-facing page for small explanations and links.
+  Add a standalone page only when it serves a distinct workflow or audience.
+- Keep the README and `docs/start_here.md` focused on the first run and the
+  shortest route to evidence; avoid repeating long link inventories.
+- Keep dated benchmark, validation, and audit artifacts with their raw evidence.
+  Consolidate promotional drafts and published release drafts instead of
+  adding more copies to the public documentation tree.
+- Published release notes belong on GitHub Releases; the repository history
+  retains earlier drafts if they need to be revisited.

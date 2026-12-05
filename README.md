@@ -388,40 +388,11 @@ For VS Code or GitHub Codespaces, use the included Dev Container:
 
 It installs Python 3.11 and the project with `python -m pip install -e '.[dev]'`.
 
-<details>
-<summary><b>Documentation index</b></summary>
-
-- [CHANGELOG.md](CHANGELOG.md) summarizes public releases.
-- [docs/maintainer/](docs/maintainer/README.md) collects launch, outreach, and release-draft notes for maintainers.
-- [docs/start_here.md](docs/start_here.md) gives new users a fast path through the project.
-- [docs/research_card.md](docs/research_card.md) summarizes intended use, validation status, data assumptions, and known risks.
-- [docs/reality_check.md](docs/reality_check.md) explains what is real, what is still a smoke test, and what is not claimed.
-- [docs/systemone_adapter.md](docs/systemone_adapter.md) documents the System-One-compatible portfolio decision adapter.
-- [docs/architecture.md](docs/architecture.md) shows the factor -> model -> portfolio -> backtest pipeline.
-- [docs/faq.md](docs/faq.md) answers common setup, data, and reproducibility questions.
-- [docs/docker.md](docs/docker.md) documents Docker and Dev Container setup.
-- [docs/reproducibility_contract.md](docs/reproducibility_contract.md) defines minimum evidence fields for auditable reports.
-- [docs/benchmark_board.md](docs/benchmark_board.md) tracks community benchmark reports.
-- [docs/public_data_mini_reproduction.md](docs/public_data_mini_reproduction.md) records a small yfinance factor IC reproduction.
-- [docs/public_data_validation.md](docs/public_data_validation.md) documents larger public-data walk-forward validation runs.
-- [docs/validation_akshare_csi300_20260729.md](docs/validation_akshare_csi300_20260729.md) records the AkShare CSI 300 public A-share validation run for `v0.2.2`.
-- [docs/validation_akshare_csi300_full_pipeline_20260729.md](docs/validation_akshare_csi300_full_pipeline_20260729.md) records the daily 213-factor AkShare CSI 300 public-data approximation.
-- [docs/validation_digest_20260727.md](docs/validation_digest_20260727.md) summarizes the public validation and discovery surface for `v0.2.1`.
-- [docs/share_this_project.md](docs/share_this_project.md) gives visitors short, safe sharing language.
-- [docs/article_zh_213_factor_csi300.md](docs/article_zh_213_factor_csi300.md) is the long-form Chinese technical launch article.
-- [docs/article_zh_quant_jev_portfolio_decision.md](docs/article_zh_quant_jev_portfolio_decision.md) explains the quant Jev-style portfolio decision surface in Chinese.
-- [docs/community.md](docs/community.md) explains contribution lanes and maintainer response rules.
-- [`v0.1.0`](https://github.com/initial-d/ml-quant-trading/releases/tag/v0.1.0) is the first public research baseline release.
-- [`v0.2.0`](https://github.com/initial-d/ml-quant-trading/releases/tag/v0.2.0) is the public validation and contributor-workflow release.
-- [`v0.2.1`](https://github.com/initial-d/ml-quant-trading/releases/tag/v0.2.1) is the validation entrypoint and outreach follow-through release.
-- [`v0.2.2`](https://github.com/initial-d/ml-quant-trading/releases/tag/v0.2.2) is the AkShare public A-share validation release.
-- [`v0.3.0`](https://github.com/initial-d/ml-quant-trading/releases/tag/v0.3.0) is the Agent Quant Benchmark Challenge release.
-- [`v0.3.1`](https://github.com/initial-d/ml-quant-trading/releases/tag/v0.3.1) is the typed portfolio-decision adapter release.
-- [`v0.4.0`](https://github.com/initial-d/ml-quant-trading/releases/tag/v0.4.0) is the out-of-sample evaluation and lighter-install release.
-- [`v0.4.1`](https://github.com/initial-d/ml-quant-trading/releases/tag/v0.4.1) makes the CLI and validation scripts mask-first and returns halt-safe.
-- [Benchmark and reproduction discussion](https://github.com/initial-d/ml-quant-trading/discussions/13) is open for community reports.
-
-</details>
+For a guided route through the documentation, use [Start Here](docs/start_here.md).
+The [Research Card](docs/research_card.md) explains evidence limits, and
+[GitHub Releases](https://github.com/initial-d/ml-quant-trading/releases)
+records published changes. The task-specific links above lead to deeper guides
+and dated validation reports.
 
 ## Factor Library
 
@@ -640,8 +611,8 @@ See [docs/roadmap.md](docs/roadmap.md) for contributor-friendly tasks, research
 extensions, engineering extensions, and community milestones.
 
 For paper-specific positioning, see the
-[Citation Conversion Guide](docs/citation_conversion.md). Maintainer launch and
-release notes live in [docs/maintainer/](docs/maintainer/README.md).
+[Citation Conversion Guide](docs/citation_conversion.md). Published release
+notes live on [GitHub Releases](https://github.com/initial-d/ml-quant-trading/releases).
 
 ## Boundary
 
