@@ -82,6 +82,8 @@ to `--preset etf-50 --max-tickers 20`, then 50 names only after provider
 stability is clear. If yfinance returns HTTP 429 or empty panels, report the
 blocker instead of submitting an empty validation result.
 
+A recorded run is in [yfinance Cross-Market Smoke Test - 5 US ETFs](validation_yfinance_cross_market_5_20261206.md).
+
 The `cross-market-5` preset is intentionally small: `SPY`, `QQQ`, `TLT`, `GLD`,
 and `AGG`. It covers US equity beta, growth/tech equity, long-duration
 Treasuries, gold, and aggregate bonds while keeping provider load low.
