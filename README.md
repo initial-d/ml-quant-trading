@@ -144,6 +144,7 @@ python -m pip install -e '.[dev]'
 | Plan around actual holdings and fees | [Cost-Aware Rebalancing](docs/cost_aware_rebalance.md) | Cash-paid convex plans, no-trade decisions and execution constraints before trading |
 | Update models through time | [Purged Model Refitting](docs/model_walk_forward.md) | Fresh rolling/expanding models, inner-validation checkpoints and causal prediction coverage |
 | Run A-share validation | [AkShare CSI 300 Report](docs/validation_akshare_csi300_20260729.md) | Zero-auth A-share validation on the current CSI 300 public universe |
+| Run a cross-market smoke test | [yfinance 5-ETF Smoke Report](docs/validation_yfinance_cross_market_5_20261206.md) | Predeclared 5-instrument US ETF plumbing check outside A-shares; not a market ranking |
 | Run paper-style public validation | [AkShare CSI 300 Daily 213-Factor Report](docs/validation_akshare_csi300_full_pipeline_20260729.md) | Daily 213-factor public-data approximation with turnover control |
 | Test a coding or quant agent | [Agent Quant Benchmark Challenge](docs/agent_quant_benchmark_challenge.md) | A zero-account challenge for agent reproducibility, evidence preservation, and caveat discipline |
 | Use DeepSeek Harness | [DeepSeek Harness Recipe](docs/deepseek_harness_recipe.md) | Agent-ready benchmark and validation workflows without adding an agent runtime dependency |
