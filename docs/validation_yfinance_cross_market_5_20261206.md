@@ -58,8 +58,24 @@ python scripts/public_data_validation.py \
 | PyTorch | 2.15.0+cpu |
 | CUDA | unavailable |
 | Device | CPU |
+| CPU | Intel Core i7-14700HX |
 | Runtime | about 23 s wall clock, including the yfinance download |
 | yfinance warnings | none besides the download progress bar; no HTTP 429, no empty data |
+
+## Provenance
+
+| Field | Value | Source |
+|---|---|---|
+| Repository commit | `f0095b9c9df15abc7fb56d36adc0283b741ad692` (`main` at the time; the branch had no other commits when the run happened) | `git reflog` of the clone: checkout at 15:02:24 +03:00, first new commit at 15:17:02 +03:00, run at 15:10 +03:00 |
+| Working tree | Not recorded at run time. The tree was freshly cloned 8 minutes earlier and is clean now; the only change committed afterwards adds this report and two index links, so no tracked code differed from the commit above. Uncommitted edits to the docs before the run cannot be ruled out | Reconstructed, not captured |
+| CPU | Intel Core i7-14700HX (run on CPU, no CUDA) | `Get-CimInstance Win32_Processor` on the same machine |
+| yfinance retrieval time | Not logged separately. The download finished in the last part of the roughly 23 s run, so it happened between about 15:10:12 and 15:10:35 +03:00 (12:10:12 to 12:10:35 UTC) on 2026-12-06 | `generated_at_utc` in `metadata.json` (`2026-12-06T12:10:35+00:00`) is written after the download; matches the yfinance cache file mtime (15:10:35 +03:00) |
+| Seed | 7 (effective). The command does not pass `--seed`, so it uses the CLI default (`default=7` in `scripts/public_data_validation.py`); the bootstrap seed base is also 7 | `metadata.json` fields `seed` and `bootstrap_seed_base` |
+
+Run artifacts, copied unchanged from `artifacts/public_data_validation_cross_market_5/`:
+
+- [`metadata.json`](audits/cross-market-5-yfinance-20261206/metadata.json)
+- [`summary.json`](audits/cross-market-5-yfinance-20261206/summary.json) (results and cost-sensitivity rows; the tables above match it)
 
 ## Results
 
@@ -93,7 +109,9 @@ The same generated weights are re-scored under alternative effective costs.
 ## Audit
 
 `scripts/audit_validation_report.py artifacts/public_data_validation_cross_market_5/summary.json`
-reported `report passed all audit checks`.
+reported `report passed all audit checks`. It was re-run on the archived
+[`summary.json`](audits/cross-market-5-yfinance-20261206/summary.json) and gave
+the same result.
 
 ## Interpretation And Caveats
 
@@ -120,9 +138,10 @@ reported `report passed all audit checks`.
 - The validation pipeline's limit-move mask was designed for A-share price
   limits. It removed no cells in this run (tradable ratio 1.0000), but it is not
   a meaningful control for US ETFs.
-- Generated artifacts are not committed (`artifacts/` is git-ignored). Re-run
-  the command above to regenerate `summary.md`, `submission.md`, and the
-  cost-sensitivity files.
+- `metadata.json` and `summary.json` are committed under
+  `docs/audits/cross-market-5-yfinance-20261206/`; the rest of `artifacts/` is
+  git-ignored. Re-run the command above to regenerate `summary.md`,
+  `submission.md`, and the cost-sensitivity files.
 - This is a validation diagnostic, not a trading recommendation or investment
   advice.
 
