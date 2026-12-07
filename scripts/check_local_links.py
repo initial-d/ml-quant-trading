@@ -47,7 +47,7 @@ def broken_links(root: Path):
                 continue
             target = (root / path.lstrip("/")) if path.startswith("/") else (source.parent / path)
             if not target.exists():
-                yield f"{source.relative_to(root)}: {destination}"
+                yield f"{source.relative_to(root).as_posix()}: {destination}"
 
 
 if __name__ == "__main__":
