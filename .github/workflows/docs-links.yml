@@ -6,6 +6,7 @@ on:
       - "**/*.md"
       - "docs/**"
       - "scripts/check_local_links.py"
+      - "tests/test_local_links.py"
       - ".github/workflows/docs-links.yml"
   push:
     branches: [main]
@@ -13,6 +14,7 @@ on:
       - "**/*.md"
       - "docs/**"
       - "scripts/check_local_links.py"
+      - "tests/test_local_links.py"
       - ".github/workflows/docs-links.yml"
 
 permissions:
@@ -20,10 +22,16 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
       - name: Test link checker
-        run: python3 -m unittest tests.test_local_links
+        run: python -m unittest tests.test_local_links
       - name: Check local Markdown links
-        run: python3 scripts/check_local_links.py
+        run: python scripts/check_local_links.py
