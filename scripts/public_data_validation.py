@@ -19,6 +19,7 @@ import math
 import platform
 import random
 import re
+import subprocess
 import sys
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -581,7 +582,36 @@ def _panel_coverage(panel: Panel) -> dict[str, object]:
     }
 
 
-def _metadata(cfg: ValidationConfig, panel: Panel) -> dict[str, object]:
+def _repository_state() -> tuple[str | None, bool | None]:
+    """Capture source provenance without making Git a runtime requirement."""
+    repository = Path(__file__).resolve().parents[1]
+    try:
+        head = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=repository, capture_output=True,
+            text=True, timeout=5, check=False,
+        )
+        if head.returncode != 0:
+            return None, None
+        status = subprocess.run(
+            ["git", "status", "--porcelain"], cwd=repository, capture_output=True,
+            text=True, timeout=5, check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None, None
+    return head.stdout.strip(), bool(status.stdout.strip()) if status.returncode == 0 else None
+
+
+def _metadata(
+    cfg: ValidationConfig,
+    panel: Panel,
+    *,
+    panel_load_started_at_utc: str | None = None,
+    panel_load_finished_at_utc: str | None = None,
+    repository_state: tuple[str | None, bool | None] | None = None,
+) -> dict[str, object]:
+    repository_commit, working_tree_dirty = (
+        repository_state if repository_state is not None else _repository_state()
+    )
     notes = []
     if cfg.source == "akshare":
         notes.append(
@@ -595,6 +625,10 @@ def _metadata(cfg: ValidationConfig, panel: Panel) -> dict[str, object]:
         )
     return {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "panel_load_started_at_utc": panel_load_started_at_utc,
+        "panel_load_finished_at_utc": panel_load_finished_at_utc,
+        "repository_commit": repository_commit,
+        "working_tree_dirty": working_tree_dirty,
         "command": " ".join(cfg.command),
         "source": cfg.source,
         "preset": cfg.preset,
@@ -624,6 +658,7 @@ def _metadata(cfg: ValidationConfig, panel: Panel) -> dict[str, object]:
         "synthetic_stocks": cfg.synthetic_stocks,
         "python": platform.python_version(),
         "platform": platform.platform(),
+        "cpu": platform.processor() or platform.machine() or "unknown",
         "pytorch": torch.__version__,
         "cuda_available": bool(torch.cuda.is_available()),
         "cuda_version": torch.version.cuda or "unavailable",
@@ -653,8 +688,11 @@ def _json_safe(value: object) -> object:
 
 
 def run_validation(cfg: ValidationConfig) -> list[dict[str, float | int | str]]:
+    repository_state = _repository_state()
     _seed_everything(cfg.seed)
+    panel_load_started_at_utc = datetime.now(timezone.utc).isoformat(timespec="seconds")
     panel = load_validation_panel(cfg)
+    panel_load_finished_at_utc = datetime.now(timezone.utc).isoformat(timespec="seconds")
     panel.assert_consistent()
     returns = _to_numpy(panel.returns)
     target = _forward_returns(panel)
@@ -722,7 +760,12 @@ def run_validation(cfg: ValidationConfig) -> list[dict[str, float | int | str]]:
             )
         )
     cost_sensitivity_rows = _cost_sensitivity_rows(strategies, returns, cfg.cost_grid_bps, cfg)
-    _write_outputs(cfg, panel, rows, cost_sensitivity_rows)
+    _write_outputs(
+        cfg, panel, rows, cost_sensitivity_rows,
+        panel_load_started_at_utc=panel_load_started_at_utc,
+        panel_load_finished_at_utc=panel_load_finished_at_utc,
+        repository_state=repository_state,
+    )
     return rows
 
 
@@ -823,6 +866,12 @@ def _submission_body(metadata: dict[str, object], rows: Sequence[dict[str, float
     panel = metadata["panel"]
     assert isinstance(panel, dict)
     command = metadata.get("command") or "python scripts/public_data_validation.py ..."
+    dirty = metadata["working_tree_dirty"]
+    dirty_text = str(dirty) if dirty is not None else "unknown"
+    load_window = (
+        f"{metadata['panel_load_started_at_utc'] or 'unavailable'} to "
+        f"{metadata['panel_load_finished_at_utc'] or 'unavailable'}"
+    )
     lines = [
             "## Public-data validation report",
             "",
@@ -834,8 +883,11 @@ def _submission_body(metadata: dict[str, object], rows: Sequence[dict[str, float
             "",
             "### Environment",
             "",
+            f"- Repository commit: {metadata['repository_commit'] or 'unavailable'}",
+            f"- Working tree dirty: {dirty_text}",
             f"- Python: {metadata['python']}",
             f"- Platform: {metadata['platform']}",
+            f"- CPU: {metadata['cpu']}",
             f"- PyTorch: {metadata['pytorch']}",
             f"- CUDA available: {metadata['cuda_available']}",
             f"- CUDA version: {metadata['cuda_version']}",
@@ -845,6 +897,7 @@ def _submission_body(metadata: dict[str, object], rows: Sequence[dict[str, float
             "",
             f"- Source: {metadata['source']}",
             f"- Preset: {metadata['preset']}",
+            f"- Panel load window (UTC): {load_window}",
             f"- Dates x stocks: {panel['n_dates']} x {panel['n_stocks']}",
             f"- Date range: {panel['date_start']} to {panel['date_end']}",
             f"- Tradable ratio: {float(panel['tradable_ratio']):.4f}",
@@ -893,9 +946,24 @@ def _write_outputs(
     panel: Panel,
     rows: Sequence[dict[str, float | int | str]],
     cost_sensitivity_rows: Sequence[dict[str, float | int | str]],
+    *,
+    panel_load_started_at_utc: str | None = None,
+    panel_load_finished_at_utc: str | None = None,
+    repository_state: tuple[str | None, bool | None] | None = None,
 ) -> None:
     cfg.output_dir.mkdir(parents=True, exist_ok=True)
-    metadata = _metadata(cfg, panel)
+    metadata = _metadata(
+        cfg, panel,
+        panel_load_started_at_utc=panel_load_started_at_utc,
+        panel_load_finished_at_utc=panel_load_finished_at_utc,
+        repository_state=repository_state,
+    )
+    dirty = metadata["working_tree_dirty"]
+    dirty_text = str(dirty) if dirty is not None else "unknown"
+    load_window = (
+        f"{metadata['panel_load_started_at_utc'] or 'unavailable'} to "
+        f"{metadata['panel_load_finished_at_utc'] or 'unavailable'}"
+    )
     _write_csv(cfg.output_dir / "summary.csv", rows)
 
     with (cfg.output_dir / "metadata.json").open("w") as f:
@@ -925,6 +993,10 @@ def _write_outputs(
         f.write("| Field | Value |\n| --- | --- |\n")
         f.write(f"| Source | {cfg.source} |\n")
         f.write(f"| Preset | {cfg.preset} |\n")
+        f.write(f"| Repository commit | {metadata['repository_commit'] or 'unavailable'} |\n")
+        f.write(f"| Working tree dirty | {dirty_text} |\n")
+        f.write(f"| Panel load window (UTC) | {load_window} |\n")
+        f.write(f"| CPU | {metadata['cpu']} |\n")
         f.write(f"| Dates x stocks | {panel.n_dates} x {panel.n_stocks} |\n")
         f.write(f"| Date range | {panel.dates[0]} to {panel.dates[-1]} |\n")
         f.write(f"| Tradable ratio | {metadata['panel']['tradable_ratio']:.4f} |\n")
