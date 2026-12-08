@@ -1,5 +1,6 @@
 import json
 import unittest.mock as mock
+from datetime import datetime
 from pathlib import Path
 
 import click
@@ -15,6 +16,7 @@ from scripts.public_data_validation import (
     _markdown_table,
     _normalize_akshare_tickers,
     _normalize_baostock_tickers,
+    _repository_state,
     _select_tickers,
     load_validation_panel,
     run_validation,
@@ -49,7 +51,11 @@ def test_public_data_validation_runs_on_synthetic(tmp_path: Path):
         synthetic_stocks=12,
     )
 
-    rows = run_validation(cfg)
+    with mock.patch(
+        "scripts.public_data_validation._repository_state", return_value=("a" * 40, False)
+    ) as repository_state:
+        rows = run_validation(cfg)
+    repository_state.assert_called_once()
 
     assert [row["strategy"] for row in rows] == ["equal_weight", "momentum_20", "alpha101_mean"]
     assert all("sharpe" in row for row in rows)
@@ -72,6 +78,12 @@ def test_public_data_validation_runs_on_synthetic(tmp_path: Path):
     assert metadata["bootstrap_confidence_level"] == 0.95
     assert metadata["bootstrap_seed_base"] == 7
     assert "tradable_ratio" in metadata["panel"]
+    assert metadata["repository_commit"] == "a" * 40
+    assert metadata["working_tree_dirty"] is False
+    assert metadata["cpu"]
+    assert datetime.fromisoformat(metadata["panel_load_started_at_utc"]) <= datetime.fromisoformat(
+        metadata["panel_load_finished_at_utc"]
+    )
 
     summary = json.loads((tmp_path / "summary.json").read_text())
     assert len(summary["cost_sensitivity"]) == 9
@@ -85,6 +97,14 @@ def test_public_data_validation_runs_on_synthetic(tmp_path: Path):
     assert "Public-data validation report" in submission
     assert "Data Coverage" in submission
     assert "Bootstrap intervals use a moving-block bootstrap" in submission
+    assert "Repository commit: " + "a" * 40 in submission
+    assert "Working tree dirty: False" in submission
+    assert "Panel load window (UTC): " in submission
+
+
+def test_repository_state_falls_back_when_git_is_unavailable():
+    with mock.patch("scripts.public_data_validation.subprocess.run", side_effect=OSError):
+        assert _repository_state() == (None, None)
 
 
 def test_public_data_validation_markdown_escapes_pipes():
