@@ -48,9 +48,11 @@ performance promises.
 
 ## Data Assumptions
 
-The repository supports three practical data paths:
+The repository supports four practical data paths:
 
 - **Synthetic:** deterministic GBM panels for smoke tests and CI.
+- **AkShare:** public A-share examples without an API key, subject to upstream
+  endpoint changes and rate limits.
 - **yfinance:** public US equity and ETF examples, subject to provider changes,
   missing data, and rate limits.
 - **Baostock:** A-share loader support for users with a registered account.

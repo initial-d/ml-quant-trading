@@ -14,6 +14,8 @@ Languages: [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中�
 · [引用資訊](CITATION.cff)
 
 Demo 使用合成資料；[公開資料驗證看板](docs/validation_dashboard.md)保留舊版結果及其協議限制。
+看板中的 2026 年 7 月數字尚未依修正後的遮罩與訊號日期可用性規則重驗，
+不代表目前版本的驗證成績。
 
 ## 專案概述
 
@@ -44,11 +46,12 @@ Demo 使用合成資料；[公開資料驗證看板](docs/validation_dashboard.m
 
 | 資料來源 | 市場 | 存取方式 | 說明 |
 |----------|------|----------|------|
+| [AkShare](https://akshare.akfamily.xyz/) | A 股 | 公開、無需 API Key | 零鑑權載入器；上游介面可能變更或限流 |
 | [Baostock](http://baostock.com) | A 股 | 免費註冊 | 專案支援的 A 股資料載入器，需要帳號 |
 | [yfinance](https://pypi.org/project/yfinance/) | 美股 / ETF | 公開存取，有速率限制 | 用於公開資料驗證與跨市場範例 |
 | Synthetic | 不適用 | 零設定 | 以固定 seed 決定性產生的 GBM panel，用於 pipeline 冒煙測試 |
 
-本程式碼庫不會重新散布市場資料。Baostock 與 yfinance 資料會透過載入腳本依需求下載；Synthetic 資料則根據固定 seed 決定性產生。
+本程式碼庫不會重新散布市場資料。AkShare、Baostock 與 yfinance 資料會透過載入腳本依需求下載；Synthetic 資料則根據固定 seed 決定性產生。
 
 ## 快速開始
 
@@ -59,6 +62,14 @@ python -m pip install mlquantx
 mlquant demo
 ```
 
+Demo 會在 `artifacts/small/` 產生 Markdown 與 JSON 報告，用來檢查端到端工程流程，
+不能用來推論投資績效。舊版本使用者可先執行
+`python -m pip install --upgrade mlquantx`；v0.4.1 將漲跌停觀測在滾動因子計算前遮罩，
+並修正跨停牌的收益計算。舊版 A 股或含停牌報告應重新執行。
+這是正確性修正，並非新增收益證據。可閱讀
+[四天數字算例](https://initial-d.github.io/ml-quant-trading/mask-first-example.zh-CN.html)
+並在 [Colab 重現](https://colab.research.google.com/github/initial-d/ml-quant-trading/blob/main/notebooks/mask_first_colab.ipynb)。
+
 準備修改因子、模型、資料來源或回測假設時，請切換到原始碼模式：
 
 ```bash
@@ -68,6 +79,8 @@ python -m pip install -e '.[dev]'
 ```
 
 ### 公開資料驗證（選用）
+
+先安裝公開資料載入器：`python -m pip install 'mlquantx[data]'`（原始碼開發安裝 `.[dev]` 已包含）。
 
 輕量範例請開啟 [`notebooks/public_factor_ic.ipynb`](notebooks/public_factor_ic.ipynb)。如需執行規模較大的 yfinance walk-forward 驗證：
 
