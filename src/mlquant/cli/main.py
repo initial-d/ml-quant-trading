@@ -68,6 +68,14 @@ _PANEL_FIELDS = ("open", "high", "low", "close", "volume", "vwap", "mask")
 _OPTIONAL_PANEL_FIELDS = ("amount", "limit_up", "limit_down", "last_close")
 
 
+def _file_sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def _load_panel(art: Path):
     """Rebuild the :class:`Panel` written by ``gen-data``, optional fields included."""
     from ..data.panel import Panel
@@ -281,6 +289,7 @@ def cmd_features(config_path: str, rolling_backend: str | None = None) -> None:
         raise click.BadParameter(str(exc), param_hint="rolling_backend") from exc
     seed_everything(cfg.get("seed", 42))
     art = _artifacts_dir(cfg)
+    panel_sha256 = _file_sha256(art / "panel.pt")
     panel = _load_panel(art)
     bias_mask = limit_move_mask(panel, limit_pct=_resolve_limit_pct(cfg, panel))
     # Mask-first: factors read ``panel.mask``, so limit-move prices are
@@ -290,7 +299,7 @@ def cmd_features(config_path: str, rolling_backend: str | None = None) -> None:
     )
     mask = mask & bias_mask
     torch.save({"factors": factors, "mask": mask, "names": names,
-                "rolling_backend": backend}, art / "features.pt")
+                "rolling_backend": backend, "panel_sha256": panel_sha256}, art / "features.pt")
     click.echo(f"wrote features: {factors.shape}  rolling_backend={backend}  alphas={names}")
 
 
@@ -311,8 +320,14 @@ def cmd_train(config_path: str, walk_forward=False, train_dates=None, test_dates
     cfg = load_config(config_path)
     seed_everything(cfg.get("seed", 42))
     art = _artifacts_dir(cfg)
-    panel = _load_panel(art)
     feat_blob  = torch.load(art / "features.pt", weights_only=False)
+    panel_sha256 = feat_blob.get("panel_sha256")
+    if panel_sha256 is not None and panel_sha256 != _file_sha256(art / "panel.pt"):
+        raise click.ClickException(
+            "panel.pt changed after features.pt was generated. "
+            "Rerun mlquant features with the same --config before training."
+        )
+    panel = _load_panel(art)
     fwd_ret, label_mask = target_01(panel)
 
     # Train only on dates before the out-of-sample window. Slicing to
