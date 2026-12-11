@@ -394,9 +394,13 @@ def cmd_train(config_path: str, walk_forward=False, train_dates=None, test_dates
         T, N, F = feat_blob["factors"].shape
         flat = feat_blob["factors"].reshape(-1, F)
         pred = model(flat.to(trainer.cfg.device)).cpu().reshape(T, N)
-    pred = pred * feat_blob["mask"].float()
-    pred[:oos] = 0.0
-    torch.save({"pred": pred, "oos_start": oos}, art / "predictions.pt")
+    prediction_mask = feat_blob["mask"] & torch.isfinite(pred)
+    prediction_mask[:oos] = False
+    pred = pred.masked_fill(~prediction_mask, 0.0)
+    torch.save(
+        {"pred": pred, "prediction_mask": prediction_mask, "oos_start": oos},
+        art / "predictions.pt",
+    )
     click.echo(
         f"wrote predictions: {pred.shape}  (trained on dates [0, {oos}),"
         f" out-of-sample from {oos})"
