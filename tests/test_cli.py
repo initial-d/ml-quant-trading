@@ -107,6 +107,28 @@ def test_backtest_summary_is_shareable_and_strict_json(tmp_path):
     assert "open the report form" in markdown
 
 
+def test_backtest_needs_predictions_for_weights_bound_to_them(tmp_path):
+    runner = CliRunner()
+    with runner.isolated_filesystem(temp_dir=tmp_path):
+        Path("tiny.yaml").write_text(TINY_CONFIG, encoding="utf-8")
+        result = runner.invoke(cli, ["gen-data", "--config", "tiny.yaml"])
+        assert result.exit_code == 0, result.output
+        art = Path("artifacts/tiny")
+        weights = torch.zeros(120, 20)
+        torch.save({"weights": weights, "predictions_sha256": "a" * 64}, art / "weights.pt")
+
+        assert not (art / "predictions.pt").exists()
+        result = runner.invoke(cli, ["backtest", "--config", "tiny.yaml"])
+        assert result.exit_code == 1
+        assert "predictions.pt is missing" in result.output
+        assert not (art / "summary.json").exists()
+
+        torch.save({"weights": weights}, art / "weights.pt")
+        result = runner.invoke(cli, ["backtest", "--config", "tiny.yaml"])
+        assert result.exit_code == 0, result.output
+        assert (art / "summary.json").is_file()
+
+
 TINY_CONFIG = """\
 seed: 7
 artifacts_dir: artifacts/tiny

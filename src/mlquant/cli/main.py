@@ -456,13 +456,19 @@ def cmd_backtest(config_path: str, accounting: str | None = None) -> None:
     panel_blob = torch.load(art / "panel.pt", weights_only=False)
     weight_blob = torch.load(art / "weights.pt", weights_only=False)
     pred_path = art / "predictions.pt"
+    prediction_hash = weight_blob.get("predictions_sha256")
     pred_blob = {}
     oos = 0
     if pred_path.exists():
+        if prediction_hash is not None and prediction_hash != _file_sha256(pred_path):
+            raise click.ClickException("predictions.pt changed after portfolio construction; rerun mlquant portfolio")
         pred_blob = torch.load(pred_path, weights_only=False)
         oos = int(pred_blob.get("oos_start", 0))
-        if weight_blob.get("predictions_sha256") not in (None, hashlib.sha256(pred_path.read_bytes()).hexdigest()):
-            raise click.ClickException("predictions.pt changed after portfolio construction; rerun mlquant portfolio")
+    elif prediction_hash is not None:
+        raise click.ClickException(
+            "predictions.pt is missing. Restore the predictions used to build weights.pt "
+            "or rerun mlquant train and mlquant portfolio before backtesting."
+        )
 
     # Halt-aware returns: loaders zero-fill halted prices.
     panel = _load_panel(art)
