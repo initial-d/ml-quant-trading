@@ -35,6 +35,9 @@ thread pools. Submit this CPU result and the generated JSON before optional
 variants so reports remain comparable across machines.
 The report also captures the checkout commit, dirty state, working directory,
 and command arguments when available; check these fields before sharing a run.
+Each case in the JSON includes the measured timings in execution order
+(`samples_seconds`). Compare these samples across independent invocations to
+see whether an isolated slow sample or a shift across the run drives the mean.
 
 ## Optional GPU Run
 
@@ -46,6 +49,7 @@ python scripts/benchmark_tensor_factors.py --device cuda
 
 GPU results belong in their own comparison group. Do not interpret a CPU/GPU or
 multi-thread/single-thread difference as a controlled hardware ranking.
+An explicit `--device cuda` exits with an error if CUDA is unavailable.
 
 ## Larger Panel
 

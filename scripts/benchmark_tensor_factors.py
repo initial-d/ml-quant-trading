@@ -41,7 +41,7 @@ def _sync(device: str) -> None:
         torch.cuda.synchronize()
 
 
-def _time_case(case: BenchCase, *, device: str, warmup: int, repeat: int) -> tuple[float, float]:
+def _time_case(case: BenchCase, *, device: str, warmup: int, repeat: int) -> list[float]:
     for _ in range(warmup):
         case.fn()
     _sync(device)
@@ -53,7 +53,7 @@ def _time_case(case: BenchCase, *, device: str, warmup: int, repeat: int) -> tup
         _sync(device)
         samples.append(time.perf_counter() - t0)
 
-    return statistics.mean(samples), statistics.stdev(samples) if len(samples) > 1 else 0.0
+    return samples
 
 
 def _devices(requested: str) -> list[str]:
@@ -63,8 +63,7 @@ def _devices(requested: str) -> list[str]:
             devices.append("cuda")
         return devices
     if requested == "cuda" and not torch.cuda.is_available():
-        click.echo("CUDA requested but unavailable; skipping benchmark.")
-        return []
+        raise click.ClickException("CUDA requested but unavailable. No benchmark was run.")
     return [requested]
 
 
@@ -238,10 +237,8 @@ def main(
     if repeat <= 0 or warmup < 0:
         raise click.BadParameter("--repeat must be positive and --warmup cannot be negative")
 
-    _configure_threads(threads, interop_threads)
     selected_devices = _devices(device)
-    if not selected_devices:
-        return
+    _configure_threads(threads, interop_threads)
 
     environment = _environment_payload(
         n_dates=n_dates,
@@ -282,7 +279,9 @@ def main(
         for case in cases:
             if dev == "cuda":
                 torch.cuda.reset_peak_memory_stats()
-            mean_s, std_s = _time_case(case, device=dev, warmup=warmup, repeat=repeat)
+            samples = _time_case(case, device=dev, warmup=warmup, repeat=repeat)
+            mean_s = statistics.mean(samples)
+            std_s = statistics.stdev(samples) if len(samples) > 1 else 0.0
             peak_mem = "-"
             if dev == "cuda":
                 peak_mem = f"{torch.cuda.max_memory_allocated() / 1024**2:.1f} MB"
@@ -293,6 +292,7 @@ def main(
                     "case": case.name,
                     "mean_seconds": mean_s,
                     "std_seconds": std_s,
+                    "samples_seconds": samples,
                     "peak_cuda_memory": peak_mem,
                 }
             )
