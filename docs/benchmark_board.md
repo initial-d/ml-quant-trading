@@ -128,6 +128,40 @@ historical `ts_rank` difference across commits is confounded by benchmark-script
 and runtime changes. Keep both caveats attached to the numbers; do not infer a
 PyTorch or hardware speedup from them.
 
+### Linux repeatability check: AMD EPYC 7763 (2026-12-11)
+
+Five fresh processes ran protocol v1 on the same Ubuntu 24.04 GitHub Actions VM
+(4 logical CPUs, Linux 7.0.0-1020-azure, Python 3.11.18, PyTorch 2.15.0+cpu).
+The clean checkout was `cfe168c9bad51b01bf0800506ac9fe0cc3129a15`. This is
+synthetic tensor throughput. Trading costs are not applicable.
+The [Actions run](https://github.com/initial-d/ml-quant-trading/actions/runs/48720402203)
+contains the full command, console tables and JSON with all measured samples.
+
+```bash
+for i in 1 2 3 4 5; do
+  python scripts/benchmark_tensor_factors.py --device cpu --n-dates 750 --n-stocks 1000 \
+    --window 20 --repeat 10 --warmup 3 --threads 1 --interop-threads 1 --seed 42 \
+    --json-out "artifacts/cpu-$i.json"
+done
+```
+
+| Case | Five run means (ms) | Max/min mean − 1 | Within-run std/mean |
+| --- | --- | ---: | ---: |
+| `cs_rank` | 48.21, 49.22, 48.41, 48.45, 48.56 | 2.1% | 0.1–2.5% |
+| `ts_mean` | 45.06, 46.66, 46.11, 45.11, 46.04 | 3.5% | 0.8–1.5% |
+| `ts_rank` | 125.34, 126.69, 128.29, 126.59, 128.47 | 2.5% | 0.5–1.7% |
+| `ts_corr` | 346.53, 349.64, 345.78, 351.03, 351.70 | 1.7% | 0.6–1.6% |
+| `ewma` | 9.13, 9.46, 9.46, 9.39, 9.45 | 3.7% | 0.7–2.2% |
+| `compute_legacy_set` | 488.84, 462.29, 460.28, 461.00, 465.64 | 6.2% | 0.4–1.6% |
+
+The previously reported high variability of `ts_corr` and `ts_rank` did not
+recur in this VM session. The largest mean spread came from the six-factor
+bundle, whose first process was slower despite tight timing within that process.
+Host scheduling, clock rates, and contention were uncontrolled. These
+observations cannot explain variability on other hardware or PyTorch versions.
+The separate GPU attempt was blocked by an SSH connection timeout. The CPU VM
+verified the unavailable-CUDA error path and produced no GPU timings.
+
 ### Community Protocol v1: Windows Intel64 Family 6 Model 158
 
 Environment and raw results are preserved in [issue #67](https://github.com/initial-d/ml-quant-trading/issues/67).
