@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 
+import numpy as np
 import torch
 import pytest
 from click.testing import CliRunner
@@ -171,6 +172,37 @@ def test_training_rejects_features_from_a_different_panel(tmp_path, train_option
         assert result.exit_code == 1
         assert "Rerun mlquant features" in result.output
         assert not Path("artifacts/tiny/predictions.pt").exists()
+
+
+def test_portfolio_excludes_missing_single_split_forecasts(tmp_path, monkeypatch):
+    from mlquant.portfolio.markowitz import MarkowitzOptimizer
+
+    # Give every eligible asset weight so optimizer behavior cannot hide a mask regression.
+    monkeypatch.setattr(MarkowitzOptimizer, "solve", lambda self, scores, history:
+                        np.full(scores.size, 1 / scores.size))
+    runner = CliRunner()
+    with runner.isolated_filesystem(temp_dir=tmp_path):
+        Path("tiny.yaml").write_text(TINY_CONFIG, encoding="utf-8")
+        result = runner.invoke(cli, ["gen-data", "--config", "tiny.yaml"])
+        assert result.exit_code == 0, result.output
+        art = Path("artifacts/tiny")
+        panel = torch.load(art / "panel.pt", weights_only=False)
+        row = 72
+        missing, valid = panel["mask"][row].nonzero().flatten()[:2].tolist()
+
+        mask = torch.ones(120, 20, dtype=torch.bool)
+        mask[row, missing] = False
+        torch.save({"factors": torch.ones(120, 20, 2), "mask": mask}, art / "features.pt")
+        for stage in ("train", "portfolio"):
+            result = runner.invoke(cli, [stage, "--config", "tiny.yaml"])
+            assert result.exit_code == 0, result.output
+
+        weights = torch.load(art / "weights.pt", weights_only=False)["weights"]
+        assert weights[row, missing] == 0
+        assert weights[row, valid] > 0
+        blob = torch.load(art / "predictions.pt", weights_only=False)
+        assert not blob["prediction_mask"][:row].any()
+        assert blob["pred"][row, missing] == 0
 
 
 @pytest.mark.parametrize("backend", ["unfold", "linear"])
