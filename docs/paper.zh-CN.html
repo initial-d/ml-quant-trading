@@ -46,15 +46,15 @@
     <a href="https://arxiv.org/abs/2507.07107">阅读 arXiv 论文</a>
     <a href="https://arxiv.org/pdf/2507.07107">下载 PDF</a>
     <a href="https://github.com/initial-d/ml-quant-trading">查看源码</a>
-    <a href="reproducing_paper.md">复现指南（英文）</a>
+    <a href="reproducing_paper.html">复现指南（英文）</a>
     <a href="mask-first-example.zh-CN.html">四天数字算例</a>
   </nav>
   <h2>研究问题</h2>
   <p>论文研究 A 股涨跌停观测如何在组合筛选之前进入滚动因子，并介绍先设定因子输入掩码、再计算滚动因子的研究管线。仓库公开了因子构建、模型基线、组合优化与回测的实现。</p>
   <h2>从一个可复核的算例开始</h2>
   <p><a href="mask-first-example.zh-CN.html">四天数字算例</a>使用明确给定的收盘价：如果先计算、只排除第 3 天的因子输出，第 4 天均值为 104；如果先排除第 3 天的输入、再计算，第 4 天均值为 101。可以<a href="https://colab.research.google.com/github/initial-d/ml-quant-trading/blob/main/notebooks/mask_first_colab.ipynb">在 Colab 运行算例</a>，检查掩码与计算过程。</p>
-  <p class="note">仓库提供合成数据和公开数据研究路径，但不分发论文使用的专有 A 股数据。历史公开数据结果及协议限制见<a href="validation_dashboard.md">验证看板</a>；论文式复现所需的数据和步骤见<a href="reproducing_paper.md">复现指南</a>。</p>
-  <p>四天算例只说明一种因子输入规则，不证明策略收益或订单能够成交。观测价格、因子输入、收益标签与持仓盈亏各有不同的有效性规则；详见<a href="mask_contract.md">掩码契约</a>和<a href="research_card.md">研究说明</a>。</p>
+  <p class="note">仓库提供合成数据和公开数据研究路径，但不分发论文使用的专有 A 股数据。历史公开数据结果及协议限制见<a href="validation_dashboard.html">验证看板</a>；论文式复现所需的数据和步骤见<a href="reproducing_paper.html">复现指南</a>。</p>
+  <p>四天算例只说明一种因子输入规则，不证明策略收益或订单能够成交。观测价格、因子输入、收益标签与持仓盈亏各有不同的有效性规则；详见<a href="mask_contract.html">掩码契约</a>和<a href="research_card.html">研究说明</a>。</p>
   <h2>引用与实现</h2>
   <p>研究贡献请引用 <a href="https://doi.org/10.48550/arXiv.2507.07107">arXiv 论文（DOI: 10.48550/arXiv.2507.07107）</a>。仓库另有<a href="https://github.com/initial-d/ml-quant-trading/blob/main/CITATION.cff">机器可读引用元数据</a>，便于区分论文与软件实现。</p>
 </main>
