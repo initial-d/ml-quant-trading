@@ -131,6 +131,26 @@ portfolio:
 """
 
 
+@pytest.mark.parametrize("train_options", [[], ["--walk-forward"]])
+def test_training_rejects_features_from_a_different_panel(tmp_path, train_options):
+    runner = CliRunner()
+    with runner.isolated_filesystem(temp_dir=tmp_path):
+        config = Path("tiny.yaml")
+        config.write_text(TINY_CONFIG, encoding="utf-8")
+        for stage in ("gen-data", "features"):
+            result = runner.invoke(cli, [stage, "--config", str(config)])
+            assert result.exit_code == 0, result.output
+
+        config.write_text(TINY_CONFIG.replace("  seed: 7", "  seed: 8"), encoding="utf-8")
+        result = runner.invoke(cli, ["gen-data", "--config", str(config)])
+        assert result.exit_code == 0, result.output
+
+        result = runner.invoke(cli, ["train", "--config", str(config), *train_options])
+        assert result.exit_code == 1
+        assert "Rerun mlquant features" in result.output
+        assert not Path("artifacts/tiny/predictions.pt").exists()
+
+
 @pytest.mark.parametrize("backend", ["unfold", "linear"])
 def test_pipeline_scores_only_the_out_of_sample_window(tmp_path, backend):
     import torch
