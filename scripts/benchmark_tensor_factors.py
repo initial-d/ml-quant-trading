@@ -9,10 +9,14 @@ from __future__ import annotations
 import json
 import os
 import platform
+import shlex
 import statistics
+import subprocess
+import sys
 import time
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -77,6 +81,27 @@ def _cpu_name() -> str:
     return platform.processor() or platform.machine() or "unknown"
 
 
+def _repository_state() -> tuple[str | None, bool | None]:
+    """Capture checkout provenance without requiring Git for benchmark runs."""
+    repository = Path(__file__).resolve().parents[1]
+    if not (repository / ".git").exists():
+        return None, None
+    try:
+        head = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=repository, capture_output=True,
+            text=True, timeout=5, check=False,
+        )
+        if head.returncode != 0:
+            return None, None
+        status = subprocess.run(
+            ["git", "status", "--porcelain"], cwd=repository, capture_output=True,
+            text=True, timeout=5, check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None, None
+    return head.stdout.strip(), bool(status.stdout.strip()) if status.returncode == 0 else None
+
+
 def _format_seconds(value: float) -> str:
     if value < 1e-3:
         return f"{value * 1e6:.1f} us"
@@ -110,8 +135,20 @@ def _environment_payload(
     warmup: int,
     seed: int,
 ) -> dict[str, object]:
+    repository_commit, working_tree_dirty = _repository_state()
+    command_argv = [sys.executable, *sys.argv]
     return {
         "protocol": PROTOCOL_VERSION,
+        "started_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "data_source": "deterministic synthetic panel",
+        "cost_assumptions": "not applicable to tensor throughput",
+        "limitations": "engineering throughput only; not predictive or trading evidence",
+        "repository_commit": repository_commit,
+        "working_tree_dirty": working_tree_dirty,
+        "command_argv": command_argv,
+        "command": (subprocess.list2cmdline(command_argv) if os.name == "nt"
+                    else shlex.join(command_argv)),
+        "working_directory": str(Path.cwd()),
         "python": platform.python_version(),
         "platform": platform.platform(),
         "cpu": _cpu_name(),
@@ -120,6 +157,7 @@ def _environment_payload(
         "pytorch_threads": torch.get_num_threads(),
         "pytorch_interop_threads": torch.get_num_interop_threads(),
         "cuda_available": torch.cuda.is_available(),
+        "cuda_version": torch.version.cuda,
         "cuda_device": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
         "n_dates": n_dates,
         "n_stocks": n_stocks,
@@ -137,6 +175,14 @@ def _print_environment(environment: dict[str, object]) -> None:
     click.echo("| --- | --- |")
     display_rows = (
         ("Protocol", environment["protocol"]),
+        ("Started at UTC", environment["started_at_utc"]),
+        ("Data source", environment["data_source"]),
+        ("Cost assumptions", environment["cost_assumptions"]),
+        ("Limitations", environment["limitations"]),
+        ("Commit", environment["repository_commit"] or "unavailable"),
+        ("Working tree dirty", environment["working_tree_dirty"]),
+        ("Command", environment["command"]),
+        ("Working directory", environment["working_directory"]),
         ("Python", environment["python"]),
         ("Platform", environment["platform"]),
         ("CPU", environment["cpu"]),
@@ -145,6 +191,7 @@ def _print_environment(environment: dict[str, object]) -> None:
         ("PyTorch threads", environment["pytorch_threads"]),
         ("PyTorch interop threads", environment["pytorch_interop_threads"]),
         ("CUDA available", environment["cuda_available"]),
+        ("CUDA version", environment["cuda_version"] or "-"),
         ("CUDA device", environment["cuda_device"] or "-"),
         ("Synthetic panel", f"{environment['n_dates']} dates x {environment['n_stocks']} stocks"),
         ("Window", environment["window"]),
