@@ -1,8 +1,10 @@
 import pytest
 import json
 import sys
+import statistics
 from pathlib import Path
 
+from click.testing import CliRunner
 
 from scripts.benchmark_tensor_factors import (
     PROTOCOL_VERSION,
@@ -12,7 +14,35 @@ from scripts.benchmark_tensor_factors import (
     _environment_payload,
     _repository_state,
     _write_json_report,
+    main,
 )
+
+
+def test_cpu_report_keeps_measured_samples(tmp_path, monkeypatch):
+    monkeypatch.setattr("scripts.benchmark_tensor_factors._configure_threads", lambda *_: None)
+    path = tmp_path / "run.json"
+    result = CliRunner().invoke(
+        main, ["--device", "cpu", "--n-dates", "30", "--n-stocks", "10",
+               "--window", "5", "--repeat", "2", "--warmup", "1", "--json-out", str(path)]
+    )
+    assert result.exit_code == 0, result.exception
+    rows = json.loads(path.read_text(encoding="utf-8"))["results"]
+    assert len(rows) == 6
+    for row in rows:
+        samples = row["samples_seconds"]
+        assert len(samples) == 2
+        assert all(sample > 0 for sample in samples)
+        assert row["mean_seconds"] == statistics.mean(samples)
+        assert row["std_seconds"] == statistics.stdev(samples)
+
+
+def test_explicit_unavailable_cuda_exits_unsuccessfully(tmp_path, monkeypatch):
+    monkeypatch.setattr("torch.cuda.is_available", lambda: False)
+    path = tmp_path / "cuda.json"
+    result = CliRunner().invoke(main, ["--device", "cuda", "--json-out", str(path)])
+    assert result.exit_code == 1
+    assert "CUDA requested but unavailable" in result.output
+    assert not path.exists()
 
 
 def test_benchmark_environment_row_escapes_pipes():
