@@ -1,5 +1,6 @@
 import pytest
 import json
+import sys
 from pathlib import Path
 
 
@@ -8,6 +9,8 @@ from scripts.benchmark_tensor_factors import (
     _benchmark_row,
     _configure_threads,
     _environment_row,
+    _environment_payload,
+    _repository_state,
     _write_json_report,
 )
 
@@ -58,3 +61,31 @@ def test_json_report_is_machine_readable(tmp_path: Path):
     assert payload["schema_version"] == 1
     assert payload["environment"]["protocol"] == "v1"
     assert payload["results"][0]["case"] == "cs_rank"
+
+
+def test_environment_preserves_command_and_checkout_state(monkeypatch, tmp_path: Path):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(sys, "argv", ["scripts/benchmark_tensor_factors.py", "--json-out", "my run.json"])
+    monkeypatch.setattr(
+        "scripts.benchmark_tensor_factors._repository_state", lambda: ("a" * 40, True)
+    )
+
+    environment = _environment_payload(
+        n_dates=30, n_stocks=10, window=5, repeat=2, warmup=1, seed=42
+    )
+
+    assert environment["repository_commit"] == "a" * 40
+    assert environment["working_tree_dirty"] is True
+    assert environment["command_argv"] == [
+        sys.executable, "scripts/benchmark_tensor_factors.py", "--json-out", "my run.json"
+    ]
+    assert environment["working_directory"] == str(tmp_path)
+    assert "my run.json" in environment["command"]
+
+
+def test_repository_state_is_optional_when_git_is_unavailable(monkeypatch):
+    def missing_git(*args, **kwargs):
+        raise FileNotFoundError("git")
+
+    monkeypatch.setattr("scripts.benchmark_tensor_factors.subprocess.run", missing_git)
+    assert _repository_state() == (None, None)

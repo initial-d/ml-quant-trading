@@ -33,6 +33,8 @@ python scripts/benchmark_tensor_factors.py \
 Protocol v1 fixes the panel, seed, rolling window, repetitions, and PyTorch
 thread pools. Submit this CPU result and the generated JSON before optional
 variants so reports remain comparable across machines.
+The report also captures the checkout commit, dirty state, working directory,
+and command arguments when available; check these fields before sharing a run.
 
 ## Optional GPU Run
 
