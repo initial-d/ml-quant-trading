@@ -25,8 +25,9 @@ jobs:
         run: |
           mkdir -p artifacts
           { lscpu; uname -sr; python -m pip freeze; } > artifacts/environment.txt
-          for run in 1 2; do
-            { time python scripts/public_data_validation.py \
+          for run in 1 2 3; do
+            case "$run" in 1) export ISSUE22_MODE=capture ;; 2) export ISSUE22_MODE=refetch ;; 3) export ISSUE22_MODE=replay ;; esac
+            { time python scripts/issue22_repeat_probe.py \
               --source yfinance --preset etf-50 --max-tickers 20 \
               --start 2021-01-01 --end 2025-01-01 --device cpu \
               --models equal_weight,momentum_20,alpha101_mean --seed 7 \
