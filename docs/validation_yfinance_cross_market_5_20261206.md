@@ -145,8 +145,64 @@ the same result.
 - This is a validation diagnostic, not a trading recommendation or investment
   advice.
 
-## Next Step
+## Follow-up for issue #22: 20 ETFs (2026-12-13)
 
-Per the issue, scale to `--preset etf-50 --max-tickers 20` only after this
-smoke target has been reproduced on another machine or date, then to 50 once
-provider stability is clear.
+This public-data follow-up checks whether the same three baselines can be
+evaluated on a wider panel after the earlier provider failures in
+[issue #22](https://github.com/initial-d/ml-quant-trading/issues/22). The first
+20 symbols of `etf-50` were fixed before running:
+`SPY, QQQ, IWM, DIA, VTI, VOO, VEA, VWO, EFA, EEM, AGG, BND, TLT, IEF, SHY, LQD, HYG, GLD, SLV, USO`.
+At the default 20% selection fraction, the rotation baselines can hold up to
+four ETFs when all scores are eligible.
+
+```bash
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
+for run in 1 2; do
+  python scripts/public_data_validation.py \
+    --source yfinance --preset etf-50 --max-tickers 20 \
+    --start 2021-01-01 --end 2025-01-01 --device cpu \
+    --models equal_weight,momentum_20,alpha101_mean --seed 7 \
+    --costs-bps 5 --slippage-bps 2 --cost-grid-bps 0,7,15,30 \
+    --bootstrap-samples 50 --bootstrap-block-size 20 \
+    --output-dir "artifacts/run-$run"
+  python scripts/audit_validation_report.py "artifacts/run-$run/summary.json"
+done
+```
+
+All six live downloads returned 1,005 dates (2021-01-04 through 2024-12-31)
+and all 20 tickers, with 20,100 tradable input cells and no partial tickers.
+Each report passed the audit. These are fixed-universe, daily public-data
+diagnostics with 5 bps transaction cost plus 2 bps slippage in the main run.
+They have no learned model, no historical membership reconstruction and no
+execution, tax, or market impact model.
+
+| Evidence | Clean checkout | Environment |
+| --- | --- | --- |
+| [Initial two Linux runs and raw reports](https://github.com/initial-d/ml-quant-trading/actions/runs/49113198979) | `6ecedcae62bdbc0abb414640e8e11ab2331568bd` | Ubuntu 24.04, Linux 7.0.0-1020-azure, AMD EPYC 9V45, CPU, PyTorch 2.15.0+cpu |
+| [Linux refetch and fixed-input replay, including field hashes](https://github.com/initial-d/ml-quant-trading/actions/runs/49113359512) | `df7c82941cf06f9e1d0a0025bdbbc714af05390a` | Ubuntu 24.04, Linux 7.0.0-1020-azure, AMD EPYC 9V45, CPU, PyTorch 2.15.0+cpu |
+| Two local corroboration runs | `a2aa22774f42efed574df1413beb6a40206ff4e0` | macOS 26.6.2, Apple M5, CPU, PyTorch 2.15.0 |
+
+All runs used Python 3.11.18, yfinance 1.8.0, NumPy 2.4.6, and pandas 3.1.2
+with CUDA unavailable. The Linux evidence branches add only the run workflow
+and, for the replay, the temporary panel capture and hashing wrapper. The
+validation implementation is identical to the local commit. Live retrievals
+were between 13:06:32 and 13:08:47 UTC on 2026-12-13. GitHub Actions artifacts
+contain the generated reports, logs, commands, and package versions.
+
+Annualized return from the first Linux run, re-scoring the same weights at
+each effective cost:
+
+| Strategy | 0 bps | 7 bps | 15 bps | 30 bps |
+| --- | ---: | ---: | ---: | ---: |
+| Equal weight | 4.82% | 4.80% | 4.78% | 4.74% |
+| 20-day momentum | 3.12% | −3.58% | −10.71% | −22.71% |
+| Alpha101 mean | 6.81% | −11.04% | −27.82% | −51.26% |
+
+Both rotation baselines changed from positive at 0 bps to negative at 7 bps
+in every live run. At 7 bps, momentum ranged from −3.58% to −3.57% on Linux
+and rounded to −2.39% in both macOS runs. The cause of that cross-environment
+difference was not isolated. The Linux refetch changed the hashes for open,
+high, low, close, and proxy VWAP despite identical coverage. Replaying the
+first captured panel in a new process reproduced every strategy metric and
+cost sensitivity row exactly. Identical inputs reproduced the calculation
+on that runner. Live Yahoo downloads can return different values.
