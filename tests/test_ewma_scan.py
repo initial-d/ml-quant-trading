@@ -1,6 +1,7 @@
 """Compare the opt-in EWMA scan against the historical recurrence."""
 import pytest
 import torch
+from torch.autograd import forward_ad
 
 from mlquant.features.tensor_factors import _ewma_scan, ewma
 
@@ -48,6 +49,25 @@ def test_cuda_scan(dtype):
     torch.testing.assert_close(fallback, expected, rtol=0, atol=0)
     fallback.sum().backward()
     assert torch.isfinite(x.grad).all()
+
+
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="requires CUDA")
+def test_cuda_scan_falls_back_for_forward_ad():
+    x = torch.tensor([[8.0], [3.0], [2.0], [6.0]], device="cuda", dtype=torch.float64)
+    mask = torch.tensor([[True], [False], [True], [True]], device=x.device)
+    direction = x.new_tensor([[2.0], [1.0], [-1.0], [3.0]])
+
+    with forward_ad.dual_level():
+        dual = forward_ad.make_dual(x, direction)
+        assert not dual.requires_grad
+        expected, _ = ewma(dual, mask, 0.5)
+        actual, returned = ewma(dual, mask, 0.5, scan=True)
+        ref = forward_ad.unpack_dual(expected)
+        result = forward_ad.unpack_dual(actual)
+        assert returned is mask
+        assert ref.tangent is not None and result.tangent is not None
+        torch.testing.assert_close(result.primal, ref.primal, rtol=0, atol=0)
+        torch.testing.assert_close(result.tangent, ref.tangent, rtol=0, atol=0)
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="requires CUDA")

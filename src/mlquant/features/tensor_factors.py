@@ -229,13 +229,21 @@ def ewma(x: Tensor, mask: Tensor, alpha: float, *, scan: bool = False) -> Tuple[
     The recurrence is computed in float64 because the simple recurrence
     ``y_t = α x_t + (1-α) y_{t-1}`` accumulates round-off error in
     float32 over ~3000 steps. Set ``scan=True`` for a parallel prefix scan
-    on CUDA tensors without gradients. This changes summation order and
-    can amplify cancellation. Other inputs retain the sequential recurrence.
+    on CUDA tensors without reverse-mode gradients or forward-mode tangents.
+    This changes summation order and can amplify cancellation. Other inputs
+    retain the sequential recurrence.
     """
     if not 0.0 < alpha <= 1.0:
         raise ValueError(f"alpha must be in (0,1], got {alpha}")
     x64  = x.to(torch.float64).masked_fill(~mask, 0.0)
-    if scan and x.is_cuda and not x.requires_grad:
+    # The scan's out= operations cannot propagate forward AD tangents,
+    # which can be present even when requires_grad is False.
+    if (
+        scan
+        and x.is_cuda
+        and not x.requires_grad
+        and torch.autograd.forward_ad.unpack_dual(x).tangent is None
+    ):
         return _ewma_scan(x64, alpha).to(x.dtype) * mask.float(), mask
     out  = torch.zeros_like(x64)
     last = torch.zeros(x64.shape[1], dtype=torch.float64, device=x.device)

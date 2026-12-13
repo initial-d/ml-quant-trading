@@ -104,8 +104,9 @@ Use this benchmark as an engineering diagnostic. It is separate from backtest qu
 
 Protocol v1 and registered factors still use the sequential recurrence.
 To compare the primitive directly, call `ewma(close, mask, 0.05, scan=True)`
-on a CUDA panel without gradients. CPU and gradient-tracked inputs use the
-original implementation. Synchronize CUDA before and after timing each call.
+on a CUDA panel without gradients. CPU inputs, tensors with `requires_grad=True`
+and tensors carrying a forward-mode AD tangent use the original recurrence.
+Synchronize CUDA before and after timing each call.
 
 The scan combines adjacent blocks at doubling offsets, using two float64
 buffers. Masked observations contribute zero but still advance the decay.
