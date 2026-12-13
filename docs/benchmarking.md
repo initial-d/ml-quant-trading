@@ -100,6 +100,38 @@ Small panels may not benefit from GPU execution because transfer overhead and ke
 
 Use this benchmark as an engineering diagnostic. It is separate from backtest quality, factor IC, or trading performance.
 
+## Opt-in CUDA EWMA
+
+Protocol v1 and registered factors still use the sequential recurrence.
+To compare the primitive directly, call `ewma(close, mask, 0.05, scan=True)`
+on a CUDA panel without gradients. CPU inputs, tensors with `requires_grad=True`
+and tensors carrying a forward-mode AD tangent use the original recurrence.
+Synchronize CUDA before and after timing each call.
+
+The scan combines adjacent blocks at doubling offsets, using two float64
+buffers. Masked observations contribute zero but still advance the decay.
+For T dates, the scan takes O(log T) stages and O(T log T) work per stock.
+Wide panels can be bandwidth limited. The change in summation order can
+produce large differences under cancellation. Keep the default when exact
+recurrence order or downstream ranks matter.
+
+For example, use a single fully valid FP64 CUDA column
+`[1e20, 1, -2.5e19, 1]` with alpha 0.5. The sequential final value was
+0.5 while the scan returned 0.0. The latter loses the small terms before
+the large positive and negative contributions cancel.
+
+Run `python scripts/benchmark_ewma.py` with the checkout installed to compare
+both paths on resident CUDA inputs. The script emits one JSON object per
+panel. Each method records mean ms, sample standard deviation in ms,
+incremental peak allocated MiB and the ten raw synchronized times in ms,
+in that order. The second 750 x 1000 run reverses method order.
+See the [original samples](benchmarks/ewma-20261213.jsonl) from
+[the comparison in #7](https://github.com/initial-d/ml-quant-trading/issues/7#issuecomment-7670108400)
+on Windows 11, RTX 5060 Laptop 8 GB, Python 3.14.6 and PyTorch 2.11.0+cu128
+(base `a2aa227` with this scan). Only the 750 x 1000 runs use the standard
+synthetic close panel. Other sizes use normal random values with 15% masking
+probability. These measurements cover the primitive only.
+
 ## Opt-in linear-memory moments
 
 The factor APIs and feature CLI can select centred FP64 block mean/std/
