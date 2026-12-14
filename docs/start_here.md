@@ -94,7 +94,45 @@ If the run helped your work, a Star helps other researchers find the baseline.
 If you changed or evaluated the pipeline, a fork, issue, or reproduction report
 is more informative.
 
-## 3. Try a Public-Data Notebook
+## 3. Build a Panel from a Two-Asset CSV
+
+`Panel.from_tensors` expects aligned tensors, so a loader must sort dates, fix
+the ticker order, and mark a missing asset-date as unusable before it builds the
+panel. This synthetic example keeps those three rules visible:
+
+```python
+import csv, io
+import torch
+from mlquant.data.panel import Panel
+
+rows = list(csv.DictReader(io.StringIO(csv_text)))
+dates = sorted({row["date"] for row in rows})          # chronological
+tickers = ["AAA", "BBB"]                                # explicit order
+close = torch.zeros((len(dates), len(tickers)))
+mask = torch.zeros((len(dates), len(tickers)), dtype=torch.bool)
+for row in rows:
+    t, n = dates.index(row["date"]), tickers.index(row["ticker"])
+    close[t, n] = float(row["close"])
+    mask[t, n] = True                                   # absent cells stay False
+
+panel = Panel.from_tensors(dates, tickers, {"open": close, "high": close,
+    "low": close, "close": close, "volume": mask.float(), "vwap": close}, mask)
+```
+
+The runnable version, [`scripts/panel_from_csv_example.py`](../scripts/panel_from_csv_example.py),
+uses an inline two-asset CSV where `BBB` has no row for `2024-01-02`. It asserts
+the chronological date order, the explicit `AAA`, `BBB` ticker order, a
+`(4, 2)` mask, and a false mask cell at the gap. The missing close stays `0`
+and is not forward-filled:
+
+```bash
+python scripts/panel_from_csv_example.py
+python -m pytest tests/test_panel_from_csv_example.py
+```
+
+This is invented synthetic data, not a public-data or investment result.
+
+## 4. Try a Public-Data Notebook
 
 Since v0.4.0, public-data loaders require the optional `data` extra:
 
@@ -128,7 +166,7 @@ docs/public_data_mini_reproduction.md
 That note records the ticker universe, date range, factor subset, and expected one-day
 rank IC summary from the maintainer run.
 
-## 4. Use A Reproducible Container
+## 5. Use A Reproducible Container
 
 If you use VS Code or GitHub Codespaces, open the repository in the included Dev
 Container:
@@ -146,7 +184,7 @@ python -m pip install -e '.[dev]'
 This is the most reproducible path for first-time contributors who do not want to debug
 local Python environments.
 
-## 5. Submit a Useful First Contribution
+## 6. Submit a Useful First Contribution
 
 The fastest useful contributions are:
 
@@ -165,7 +203,7 @@ Good current entry points:
 - [Join the Agent Quant Benchmark Challenge](https://github.com/initial-d/ml-quant-trading/discussions/66) for agent, DSH, or redacted private-evaluation reports
 - [Pair on a public-data validation or benchmark contribution](https://github.com/initial-d/ml-quant-trading/issues/22)
 
-## 6. What Not to Expect
+## 7. What Not to Expect
 
 This project is not:
 
