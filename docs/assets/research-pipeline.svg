@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 310" width="1080" height="310" role="img" aria-label="From an observed panel to a cost-aware backtest" font-family="Arial, Helvetica, sans-serif">
+<title>From an observed panel to a cost-aware backtest</title>
+<rect width="1080" height="310" rx="18" fill="#EDF4F6"/>
+<text x="32" y="40" font-size="17" fill="#006D61" font-weight="700" text-anchor="start" letter-spacing="2">RESEARCH PIPELINE</text>
+<text x="1048" y="40" font-size="19" fill="#456075" font-weight="400" text-anchor="end" letter-spacing="0">T dates   ×   N assets</text>
+<rect x="30.00" y="66" width="172.00" height="130" rx="10" fill="#FFFFFF"/>
+<text x="116" y="105" font-size="23" fill="#102941" font-weight="700" text-anchor="middle" letter-spacing="0">Panel</text>
+<text x="116" y="142" font-size="19" fill="#456075" font-weight="400" text-anchor="middle" letter-spacing="0">Prices, volume</text>
+<text x="116" y="168" font-size="19" fill="#456075" font-weight="400" text-anchor="middle" letter-spacing="0">Trading status</text>
+<path fill="none" stroke="#006D61" stroke-width="2.5" d="M209 131h25m-8 -7l8 7l-8 7"/>
+<rect x="242.00" y="66" width="172.00" height="130" rx="10" fill="#102941"/>
+<text x="328" y="105" font-size="23" fill="#FFFFFF" font-weight="700" text-anchor="middle" letter-spacing="0">Factors</text>
+<text x="328" y="142" font-size="19" fill="#69E4C1" font-weight="400" text-anchor="middle" letter-spacing="0">Mask first</text>
+<text x="328" y="168" font-size="19" fill="#69E4C1" font-weight="400" text-anchor="middle" letter-spacing="0">T × N × 213</text>
+<path fill="none" stroke="#006D61" stroke-width="2.5" d="M421 131h25m-8 -7l8 7l-8 7"/>
+<rect x="454.00" y="66" width="172.00" height="130" rx="10" fill="#FFFFFF"/>
+<text x="540" y="105" font-size="23" fill="#102941" font-weight="700" text-anchor="middle" letter-spacing="0">Model</text>
+<text x="540" y="142" font-size="19" fill="#456075" font-weight="400" text-anchor="middle" letter-spacing="0">MLP or</text>
+<text x="540" y="168" font-size="19" fill="#456075" font-weight="400" text-anchor="middle" letter-spacing="0">Transformer</text>
+<path fill="none" stroke="#006D61" stroke-width="2.5" d="M633 131h25m-8 -7l8 7l-8 7"/>
+<rect x="666.00" y="66" width="172.00" height="130" rx="10" fill="#FFFFFF"/>
+<text x="752" y="105" font-size="23" fill="#102941" font-weight="700" text-anchor="middle" letter-spacing="0">Portfolio</text>
+<text x="752" y="142" font-size="19" fill="#456075" font-weight="400" text-anchor="middle" letter-spacing="0">Risk estimate</text>
+<text x="752" y="168" font-size="19" fill="#456075" font-weight="400" text-anchor="middle" letter-spacing="0">Target weights</text>
+<path fill="none" stroke="#006D61" stroke-width="2.5" d="M845 131h25m-8 -7l8 7l-8 7"/>
+<rect x="878.00" y="66" width="172.00" height="130" rx="10" fill="#FFFFFF"/>
+<text x="964" y="105" font-size="23" fill="#102941" font-weight="700" text-anchor="middle" letter-spacing="0">Backtest</text>
+<text x="964" y="142" font-size="19" fill="#456075" font-weight="400" text-anchor="middle" letter-spacing="0">Holdings, cash</text>
+<text x="964" y="168" font-size="19" fill="#456075" font-weight="400" text-anchor="middle" letter-spacing="0">Fees and P&amp;L</text>
+<path fill="none" stroke="#006D61" stroke-width="2" d="M116 196v40h424v-40m-7 9l7 -9l7 9"/>
+<text x="328" y="267" font-size="18" fill="#006D61" font-weight="700" text-anchor="middle" letter-spacing="0">Historical labels for training</text>
+<path fill="none" stroke="#006D61" stroke-width="2" d="M964 238v-42m-7 9l7 -9l7 9"/>
+<text x="887" y="267" font-size="18" fill="#006D61" font-weight="700" text-anchor="middle" letter-spacing="0">Trade permissions and caps</text>
+</svg>
