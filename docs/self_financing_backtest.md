@@ -46,6 +46,22 @@ to `1e-6` are normalized on a copy to accommodate float32 portfolio rounding and
 are recorded. Larger overruns and negative targets fail. An asset with a
 recorded −100% return cannot be bought again; a zero-NAV account is absorbing.
 
+## Hand calculation: three-date drift counterexample
+
+Synthetic case (not the public ETF report): two assets, constant 50/50 targets
+on three dates, returns `[[0,0],[.2,0],[0,0]]`, `costs_bps=100`, initial equity 1.
+
+- Entry (date 0): NAV `1/1.01`, buys `0.5/1.01` of each asset, fee `0.01/1.01`.
+- Date 1: marked holdings `[0.6, 0.5]/1.01`, marked NAV `1.1/1.01`. Solving
+  the fixed point gives post-trade NAV `1.099/1.01`; sell `0.0505/1.01` of
+  asset 1, buy `0.0495/1.01` of asset 2, fee `0.001/1.01`. Sales minus
+  purchases equal the fee, so cash stays at zero.
+- Date 2: targets are unchanged and returns are zero, so the target difference
+  vanishes and no trades occur.
+
+`tests/test_self_financing.py::test_three_date_fifty_fifty_drift_cost_counterexample`
+checks these values and that the approximate `run_backtest` reports zero turnover.
+
 ## Inspect the ledger
 
 The CLI saves the complete `SelfFinancingResult` in `backtest.pkl`, including
