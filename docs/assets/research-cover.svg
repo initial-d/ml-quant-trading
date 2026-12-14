@@ -1,76 +1,63 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 322" width="1080" height="322" role="img" aria-label="ML Quant Trading — mask-first multi-factor research" font-family="Arial, Helvetica, sans-serif">
-<title>ML Quant Trading — mask-first multi-factor research</title>
-<rect width="1080" height="322" rx="18" fill="#0A2035"/>
-<defs>
-<pattern id="cells" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#123A50" rx="3"/></pattern>
-<linearGradient id="a" x2="1" y2="1"><stop stop-color="#1F6474"/><stop offset="1" stop-color="#0B3047"/></linearGradient>
-</defs>
-<text x="45" y="54" font-size="17" fill="#69E4C1" font-weight="700" text-anchor="start" letter-spacing="2">PYTORCH    /    QUANTITATIVE RESEARCH</text>
-<text x="42" y="136" font-size="73" fill="#FFFFFF" font-weight="700" text-anchor="start" letter-spacing="-2">ml-quant-trading</text>
-<text x="45" y="188" font-size="29" fill="#D6E7EF" font-weight="400" text-anchor="start" letter-spacing="0">Mask-first factors for cross-sectional</text>
-<text x="45" y="226" font-size="29" fill="#D6E7EF" font-weight="400" text-anchor="start" letter-spacing="0">portfolio optimization</text>
-<text x="45" y="286" font-size="16" fill="#69E4C1" font-weight="700" text-anchor="start" letter-spacing="1">213 FACTORS     /     CPU + CUDA     /     ARXIV 2507.07107</text>
-<g transform="translate(792 73) skewY(-10)">
-<rect x="-8.00" y="-8" width="276.00" height="204" rx="9" fill="url(#a)"/>
-<rect x="0.00" y="0" width="264.00" height="192" rx="0" fill="url(#cells)"/>
-</g>
-<g transform="translate(758 93) skewY(-10)">
-<rect x="-8.00" y="-8" width="276.00" height="204" rx="9" fill="url(#a)"/>
-<rect x="0.00" y="0" width="264.00" height="192" rx="0" fill="url(#cells)"/>
-</g>
-<g transform="translate(724 113) skewY(-10)">
-<rect x="-8.00" y="-8" width="276.00" height="204" rx="9" fill="url(#a)"/>
-<rect x="0.00" y="0" width="264.00" height="192" rx="0" fill="url(#cells)"/>
-<rect x="0.00" y="0" width="20.00" height="20" rx="3" fill="#216579"/>
-<rect x="0.00" y="48" width="20.00" height="20" rx="3" fill="#54C7B2"/>
-<rect x="0.00" y="96" width="20.00" height="20" rx="3" fill="#216579"/>
-<rect x="0.00" y="168" width="20.00" height="20" rx="3" fill="#31898C"/>
-<rect x="24.00" y="24" width="20.00" height="20" rx="3" fill="#216579"/>
-<rect x="24.00" y="96" width="20.00" height="20" rx="3" fill="#31898C"/>
-<rect x="24.00" y="120" width="20.00" height="20" rx="3" fill="#216579"/>
-<rect x="48.00" y="96" width="20.00" height="20" rx="3" fill="#54C7B2"/>
-<rect x="48.00" y="120" width="20.00" height="20" rx="3" fill="#31898C"/>
-<rect x="48.00" y="144" width="20.00" height="20" rx="3" fill="#216579"/>
-<rect x="72.00" y="0" width="20.00" height="20" rx="3" fill="#8FEED0"/>
-<rect x="72.00" y="24" width="20.00" height="20" rx="3" fill="#54C7B2"/>
-<rect x="72.00" y="48" width="20.00" height="20" rx="3" fill="#31898C"/>
-<rect x="72.00" y="72" width="20.00" height="20" rx="3" fill="#216579"/>
-<rect x="72.00" y="96" width="20.00" height="20" rx="3" fill="#8FEED0"/>
-<rect x="72.00" y="120" width="20.00" height="20" rx="3" fill="#54C7B2"/>
-<rect x="72.00" y="144" width="20.00" height="20" rx="3" fill="#31898C"/>
-<rect x="72.00" y="168" width="20.00" height="20" rx="3" fill="#216579"/>
-<rect x="96.00" y="48" width="20.00" height="20" rx="3" fill="#54C7B2"/>
-<rect x="96.00" y="72" width="20.00" height="20" rx="3" fill="#31898C"/>
-<rect x="96.00" y="96" width="20.00" height="20" rx="3" fill="#216579"/>
-<rect x="120.00" y="0" width="20.00" height="20" rx="3" fill="#31898C"/>
-<rect x="120.00" y="72" width="20.00" height="20" rx="3" fill="#54C7B2"/>
-<rect x="120.00" y="96" width="20.00" height="20" rx="3" fill="#31898C"/>
-<rect x="120.00" y="168" width="20.00" height="20" rx="3" fill="#54C7B2"/>
-<rect x="144.00" y="24" width="20.00" height="20" rx="3" fill="#31898C"/>
-<rect x="144.00" y="96" width="20.00" height="20" rx="3" fill="#54C7B2"/>
-<rect x="144.00" y="144" width="20.00" height="20" rx="3" fill="#216579"/>
-<rect x="168.00" y="0" width="20.00" height="20" rx="3" fill="#8FEED0"/>
-<rect x="168.00" y="48" width="20.00" height="20" rx="3" fill="#31898C"/>
-<rect x="168.00" y="96" width="20.00" height="20" rx="3" fill="#8FEED0"/>
-<rect x="168.00" y="168" width="20.00" height="20" rx="3" fill="#216579"/>
-<rect x="192.00" y="24" width="20.00" height="20" rx="3" fill="#8FEED0"/>
-<rect x="192.00" y="96" width="20.00" height="20" rx="3" fill="#216579"/>
-<rect x="192.00" y="120" width="20.00" height="20" rx="3" fill="#8FEED0"/>
-<rect x="216.00" y="96" width="20.00" height="20" rx="3" fill="#31898C"/>
-<rect x="216.00" y="120" width="20.00" height="20" rx="3" fill="#216579"/>
-<rect x="216.00" y="144" width="20.00" height="20" rx="3" fill="#8FEED0"/>
-<rect x="240.00" y="0" width="20.00" height="20" rx="3" fill="#54C7B2"/>
-<rect x="240.00" y="24" width="20.00" height="20" rx="3" fill="#31898C"/>
-<rect x="240.00" y="48" width="20.00" height="20" rx="3" fill="#216579"/>
-<rect x="240.00" y="72" width="20.00" height="20" rx="3" fill="#8FEED0"/>
-<rect x="240.00" y="96" width="20.00" height="20" rx="3" fill="#54C7B2"/>
-<rect x="240.00" y="120" width="20.00" height="20" rx="3" fill="#31898C"/>
-<rect x="240.00" y="144" width="20.00" height="20" rx="3" fill="#216579"/>
-<rect x="240.00" y="168" width="20.00" height="20" rx="3" fill="#8FEED0"/>
-<rect x="24.00" y="72" width="212.00" height="20" rx="3" fill="#65DAB6"/>
-<rect x="120.00" y="72" width="20.00" height="20" rx="2" fill="#0A2035"/>
-<path fill="none" stroke="#FFBD70" stroke-width="3" d="M124 76l12 12m0 -12l-12 12"/>
-</g>
-<path fill="none" stroke="#FFBD70" stroke-width="2" d="M854 183V294H881"/>
-<text x="891" y="300" font-size="18" fill="#FFCE93" font-weight="700" text-anchor="start" letter-spacing="0">Masked input</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 260" width="1080" height="260"
+     role="img" aria-labelledby="title desc">
+  <title id="title">ml-quant-trading</title>
+  <desc id="desc">Mask-first factor research in PyTorch. A gap in a family of curves marks an excluded input.</desc>
+  <defs>
+    <linearGradient id="ink" x2="1" y2="0.2">
+      <stop stop-color="#0B1C30"/>
+      <stop offset="1" stop-color="#0B303B"/>
+    </linearGradient>
+    <linearGradient id="lines">
+      <stop stop-color="#6EDAC4" stop-opacity="0"/>
+      <stop offset=".3" stop-color="#6EDAC4" stop-opacity=".6"/>
+      <stop offset=".76" stop-color="#8EE9D4" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#80CFDA" stop-opacity=".3"/>
+    </linearGradient>
+    <linearGradient id="trace">
+      <stop stop-color="#A3F6DC" stop-opacity="0"/>
+      <stop offset=".23" stop-color="#A3F6DC"/>
+      <stop offset="1" stop-color="#A3F6DC"/>
+    </linearGradient>
+    <clipPath id="mask">
+      <path d="M520 0H852V260H520Z M876 0H1080V260H876Z"/>
+    </clipPath>
+  </defs>
+  <rect width="1080" height="260" rx="14" fill="url(#ink)"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <path d="M48 56H80" stroke="#76DCCA" stroke-width="2"/>
+    <text x="94" y="62" fill="#88E2D0" font-size="17" letter-spacing="3">CROSS-SECTIONAL RESEARCH</text>
+    <text x="44" y="147" fill="#F7F9F8" font-family="Georgia, 'Times New Roman', serif"
+          font-size="80" letter-spacing="-2">ml-quant-trading</text>
+    <text x="48" y="205" fill="#CBDDE3" font-size="27">213 mask-first factors in PyTorch</text>
+  </g>
+  <g clip-path="url(#mask)" fill="none" stroke="url(#lines)" stroke-width="1.35">
+    <path d="M605 175C668 223 697 12 773 97S915 -28 977 28S1066 63 1080 129"/>
+    <path d="M605 177C668 219 697 21 773 101S915 -26 977 31S1066 69 1080 133"/>
+    <path d="M605 179C668 216 697 30 773 104S915 -23 977 34S1066 76 1080 136"/>
+    <path d="M605 181C668 212 697 40 773 108S915 -21 977 36S1066 82 1080 140"/>
+    <path d="M605 183C668 208 697 49 773 111S915 -18 977 39S1066 89 1080 144"/>
+    <path d="M605 185C668 205 697 58 773 115S915 -16 977 42S1066 95 1080 147"/>
+    <path d="M605 187C668 201 697 67 773 119S915 -14 977 45S1066 102 1080 151"/>
+    <path d="M605 188C668 198 697 76 773 122S915 -11 977 48S1066 108 1080 154"/>
+    <path d="M605 190C668 194 697 86 773 126S915 -9 977 50S1066 115 1080 158"/>
+    <path d="M605 192C668 190 697 95 773 129S915 -6 977 53S1066 121 1080 162"/>
+    <path d="M605 194C668 187 697 104 773 133S915 -4 977 56S1066 128 1080 165" stroke="url(#trace)" stroke-width="2.8"/>
+    <path d="M605 196C668 183 697 113 773 137S915 -2 977 59S1066 134 1080 169"/>
+    <path d="M605 198C668 179 697 122 773 140S915 1 977 62S1066 141 1080 173"/>
+    <path d="M605 200C668 176 697 132 773 144S915 3 977 64S1066 147 1080 176"/>
+    <path d="M605 202C668 172 697 141 773 147S915 6 977 67S1066 154 1080 180"/>
+    <path d="M605 204C668 168 697 150 773 151S915 8 977 70S1066 160 1080 184"/>
+    <path d="M605 206C668 165 697 159 773 155S915 10 977 73S1066 167 1080 187"/>
+    <path d="M605 208C668 161 697 168 773 158S915 13 977 76S1066 173 1080 191"/>
+    <path d="M605 210C668 157 697 178 773 162S915 15 977 78S1066 180 1080 195"/>
+    <path d="M605 211C668 154 697 187 773 165S915 18 977 81S1066 186 1080 198"/>
+    <path d="M605 213C668 150 697 196 773 169S915 20 977 84S1066 193 1080 202"/>
+    <path d="M605 215C668 147 697 205 773 173S915 22 977 87S1066 199 1080 205"/>
+    <path d="M605 217C668 143 697 214 773 176S915 25 977 90S1066 206 1080 209"/>
+    <path d="M605 219C668 139 697 224 773 180S915 27 977 92S1066 212 1080 213"/>
+    <path d="M605 221C668 136 697 233 773 183S915 30 977 95S1066 219 1080 216"/>
+    <path d="M605 223C668 132 697 242 773 187S915 32 977 98S1066 225 1080 220"/>
+  </g>
+  <path d="M864 32V230" stroke="#EFC490" stroke-opacity=".62" stroke-dasharray="3 6"/>
+  <circle cx="864" cy="97" r="5" fill="#0B2936" stroke="#FFD19D" stroke-width="2.4"/>
 </svg>
