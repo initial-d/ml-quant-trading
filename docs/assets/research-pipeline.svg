@@ -1,34 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 310" width="1080" height="310" role="img" aria-label="From an observed panel to a cost-aware backtest" font-family="Arial, Helvetica, sans-serif">
-<title>From an observed panel to a cost-aware backtest</title>
-<rect width="1080" height="310" rx="18" fill="#EDF4F6"/>
-<text x="32" y="40" font-size="17" fill="#006D61" font-weight="700" text-anchor="start" letter-spacing="2">RESEARCH PIPELINE</text>
-<text x="1048" y="40" font-size="19" fill="#456075" font-weight="400" text-anchor="end" letter-spacing="0">T dates   ×   N assets</text>
-<rect x="30.00" y="66" width="172.00" height="130" rx="10" fill="#FFFFFF"/>
-<text x="116" y="105" font-size="23" fill="#102941" font-weight="700" text-anchor="middle" letter-spacing="0">Panel</text>
-<text x="116" y="142" font-size="19" fill="#456075" font-weight="400" text-anchor="middle" letter-spacing="0">Prices, volume</text>
-<text x="116" y="168" font-size="19" fill="#456075" font-weight="400" text-anchor="middle" letter-spacing="0">Trading status</text>
-<path fill="none" stroke="#006D61" stroke-width="2.5" d="M209 131h25m-8 -7l8 7l-8 7"/>
-<rect x="242.00" y="66" width="172.00" height="130" rx="10" fill="#102941"/>
-<text x="328" y="105" font-size="23" fill="#FFFFFF" font-weight="700" text-anchor="middle" letter-spacing="0">Factors</text>
-<text x="328" y="142" font-size="19" fill="#69E4C1" font-weight="400" text-anchor="middle" letter-spacing="0">Mask first</text>
-<text x="328" y="168" font-size="19" fill="#69E4C1" font-weight="400" text-anchor="middle" letter-spacing="0">T × N × 213</text>
-<path fill="none" stroke="#006D61" stroke-width="2.5" d="M421 131h25m-8 -7l8 7l-8 7"/>
-<rect x="454.00" y="66" width="172.00" height="130" rx="10" fill="#FFFFFF"/>
-<text x="540" y="105" font-size="23" fill="#102941" font-weight="700" text-anchor="middle" letter-spacing="0">Model</text>
-<text x="540" y="142" font-size="19" fill="#456075" font-weight="400" text-anchor="middle" letter-spacing="0">MLP or</text>
-<text x="540" y="168" font-size="19" fill="#456075" font-weight="400" text-anchor="middle" letter-spacing="0">Transformer</text>
-<path fill="none" stroke="#006D61" stroke-width="2.5" d="M633 131h25m-8 -7l8 7l-8 7"/>
-<rect x="666.00" y="66" width="172.00" height="130" rx="10" fill="#FFFFFF"/>
-<text x="752" y="105" font-size="23" fill="#102941" font-weight="700" text-anchor="middle" letter-spacing="0">Portfolio</text>
-<text x="752" y="142" font-size="19" fill="#456075" font-weight="400" text-anchor="middle" letter-spacing="0">Risk estimate</text>
-<text x="752" y="168" font-size="19" fill="#456075" font-weight="400" text-anchor="middle" letter-spacing="0">Target weights</text>
-<path fill="none" stroke="#006D61" stroke-width="2.5" d="M845 131h25m-8 -7l8 7l-8 7"/>
-<rect x="878.00" y="66" width="172.00" height="130" rx="10" fill="#FFFFFF"/>
-<text x="964" y="105" font-size="23" fill="#102941" font-weight="700" text-anchor="middle" letter-spacing="0">Backtest</text>
-<text x="964" y="142" font-size="19" fill="#456075" font-weight="400" text-anchor="middle" letter-spacing="0">Holdings, cash</text>
-<text x="964" y="168" font-size="19" fill="#456075" font-weight="400" text-anchor="middle" letter-spacing="0">Fees and P&amp;L</text>
-<path fill="none" stroke="#006D61" stroke-width="2" d="M116 196v40h424v-40m-7 9l7 -9l7 9"/>
-<text x="328" y="267" font-size="18" fill="#006D61" font-weight="700" text-anchor="middle" letter-spacing="0">Historical labels for training</text>
-<path fill="none" stroke="#006D61" stroke-width="2" d="M964 238v-42m-7 9l7 -9l7 9"/>
-<text x="887" y="267" font-size="18" fill="#006D61" font-weight="700" text-anchor="middle" letter-spacing="0">Trade permissions and caps</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="406" viewBox="0 0 1080 406"
+     role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">Cross-sectional research pipeline</title>
+  <desc id="desc">The observation mask defines the original panel. A separate eligibility mask acts before rolling. Historical returns feed training only. The constrained ledger uses buy and sell permissions separately from target weights.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0L8 4L0 8Z" fill="#086F66"/>
+    </marker>
+    <marker id="label" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M0 0L8 4L0 8Z" fill="#965513"/>
+    </marker>
+  </defs>
+  <rect width="1080" height="406" rx="18" fill="#EDF4F6"/>
+  <text x="26" y="40" font-size="18" font-weight="700" fill="#07685E" letter-spacing="2">SIGNAL DATE t</text>
+  <text x="1054" y="40" text-anchor="end" font-size="20" fill="#395469">T dates × N assets</text>
+  <g fill="#FFF" stroke="#CEDDE4">
+    <rect x="24" y="62" width="178" height="150" rx="12"/>
+    <rect x="236" y="62" width="178" height="150" rx="12" fill="#102941" stroke="none"/>
+    <rect x="448" y="62" width="178" height="150" rx="12"/>
+    <rect x="660" y="62" width="178" height="150" rx="12"/>
+    <rect x="872" y="62" width="184" height="150" rx="12"/>
+  </g>
+  <g fill="none" stroke="#086F66" stroke-width="3" marker-end="url(#arrow)">
+    <path d="M206 137H230"/><path d="M418 137H442"/>
+    <path d="M630 137H654"/><path d="M842 137H866"/>
+  </g>
+  <g text-anchor="middle">
+    <g font-weight="700" font-size="24" fill="#102941">
+      <text x="113" y="99">Panel</text><text x="325" y="99" fill="#FFF">Factors</text>
+      <text x="537" y="99">Forecasts</text><text x="749" y="99">Targets</text>
+      <text x="964" y="99">Ledger</text>
+    </g>
+    <g font-size="19" fill="#3D586C">
+      <text x="113" y="132">OHLCV fields</text><text x="113" y="156">Observed cells</text>
+      <g fill="#D6E7EF">
+        <text x="325" y="132">Mask inputs</text><text x="325" y="156">before rolling</text>
+      </g>
+      <text x="537" y="132">MLP or</text><text x="537" y="156">Transformer</text>
+      <text x="749" y="132">Markowitz</text><text x="749" y="156">Risk and caps</text>
+      <text x="964" y="132">Holdings, cash</text><text x="964" y="156">Fees on fills</text>
+    </g>
+    <g font-size="20" font-weight="700" fill="#006D61">
+      <text x="113" y="193">T × N per field</text><text x="325" y="193" fill="#69E4C1">T × N × 213</text>
+      <text x="537" y="193">T × N</text><text x="749" y="193">T × N</text>
+      <text x="964" y="193">NAV over T</text>
+    </g>
+  </g>
+  <g fill="none" stroke-width="2.5">
+    <path d="M134 212V269H537V217" stroke="#965513" stroke-dasharray="7 4" marker-end="url(#label)"/>
+    <path d="M88 212V352H964V217" stroke="#086F66" marker-end="url(#arrow)"/>
+  </g>
+  <rect x="164" y="234" width="323" height="70" rx="10" fill="#FFF3E0" stroke="#E8CEA6"/>
+  <rect x="217" y="317" width="647" height="70" rx="10" fill="#DAEFEA" stroke="#A5D4C9"/>
+  <g text-anchor="middle" font-size="19">
+    <text x="325" y="262" font-weight="700" fill="#814608">Training only</text>
+    <text x="325" y="287" fill="#693F19">Valid return endpoints at t, t + 1</text>
+    <text x="540" y="345" font-weight="700" fill="#005B51">Constrained backtest only</text>
+    <text x="540" y="370" fill="#144D49">Buy and sell masks at t  ·  Price bands, volume and availability</text>
+  </g>
 </svg>
