@@ -9,6 +9,8 @@ walk-forward baselines, transaction costs, slippage, turnover, and drawdown.
 It also writes a copy-ready `submission.md` and machine-readable JSON files for
 community reports.
 
+[Matched controls, December 14, 2026](benchmarking.md#matched-controls) cover synthetic pandas/PyTorch rolling means, Qlib warm-up, mask order and a blocked sale outside protocol v1.
+
 ## How to Submit
 
 ```bash

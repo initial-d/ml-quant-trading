@@ -6,6 +6,7 @@ This page is the fastest path from discovering the repository to running somethi
 
 | If you are... | Start with |
 |---|---|
+| Exploring in a browser | [Interactive cost, mask and fill examples](https://initial-d.github.io/ml-quant-trading/explorer.html) |
 | New to the project | `pip install mlquantx && mlquant demo` |
 | A quant researcher | `notebooks/public_factor_ic.ipynb` |
 | An ML engineer | `make benchmark` |

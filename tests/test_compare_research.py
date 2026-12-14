@@ -1,0 +1,35 @@
+import numpy as np
+
+from scripts.compare_research import fills_case, rolling_case
+
+
+def test_matched_rolling_controls():
+    (pandas_mean, torch_mean), stats = rolling_case((70, 10))
+    for values in (pandas_mean(), torch_mean()):
+        assert np.isnan(values[:19]).all()
+        assert np.isnan(values[19, 0])
+    assert 0 < stats["changed_by_mask_order"] < stats["eligible_outputs"]
+    assert stats["max_abs_error"] < 1e-10
+
+
+def test_blocked_sale_changes_reopening_exposure():
+    paths = fills_case()
+    np.testing.assert_allclose(paths["full"], [1, 1, 1.1])
+    np.testing.assert_allclose(paths["blocked"], [1, 1, 0.9])
+
+
+def test_explorer_matches_archived_csv():
+    import csv
+    import json
+    from pathlib import Path
+
+    docs = Path(__file__).resolve().parents[1] / "docs"
+    html = (docs / "explorer.html").read_text(encoding="utf-8")
+    rows, _ = json.JSONDecoder().raw_decode(html.split("const rows = ", 1)[1])
+    with (docs / "audits/etf20-20261213/cost_sensitivity.csv").open(encoding="utf-8") as f:
+        source = list(csv.DictReader(f))
+    assert len(rows) == len(source) == 12
+    for row, original in zip(rows, source):  # noqa: B905
+        assert row["strategy"] == original["strategy"]
+        for metric in ("effective_costs_bps", "ann_return", "max_dd", "final_equity", "turnover"):
+            assert row[metric] == float(original[metric])

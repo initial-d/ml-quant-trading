@@ -147,6 +147,8 @@ the same result.
 
 ## Follow-up for issue #22: 20 ETFs (2026-12-13)
 
+[Check the arithmetic in Colab](https://colab.research.google.com/github/initial-d/ml-quant-trading/blob/main/notebooks/etf_costs.ipynb) · [Explore the cost grid](https://initial-d.github.io/ml-quant-trading/explorer.html) · [Saved Linux run 1 CSV](audits/etf20-20261213/cost_sensitivity.csv)
+
 This public-data follow-up checks whether the same three baselines can be
 evaluated on a wider panel after the earlier provider failures in
 [issue #22](https://github.com/initial-d/ml-quant-trading/issues/22). The first
@@ -197,6 +199,13 @@ each effective cost:
 | Equal weight | 4.82% | 4.80% | 4.78% | 4.74% |
 | 20-day momentum | 3.12% | −3.58% | −10.71% | −22.71% |
 | Alpha101 mean | 6.81% | −11.04% | −27.82% | −51.26% |
+
+Mean daily turnover was 0.05%, 19.05% and 51.84% respectively. The engine
+charges the full absolute target change including entry. Reported turnover
+halves adjacent changes and excludes entry. For momentum, 2 × 19.05% × 0.0007
+× 252 approximates 6.72 percentage points of annual charges before compounding.
+Constant targets omit trades to correct drift. These simple baselines do not
+evaluate the A-share models in the paper.
 
 Both rotation baselines changed from positive at 0 bps to negative at 7 bps
 in every live run. At 7 bps, momentum ranged from −3.58% to −3.57% on Linux

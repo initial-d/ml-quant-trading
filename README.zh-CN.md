@@ -14,6 +14,10 @@ Languages: [English](README.md) | [简体中文](README.zh-CN.md) | [繁體中�
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/downloads/)
 [![MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
+[交互实验](https://initial-d.github.io/ml-quant-trading/explorer.html) · [20 只 ETF 成本案例](docs/validation_yfinance_cross_market_5_20261206.md#follow-up-for-issue-22-20-etfs-2026-12-13) · [合成数据对照](docs/benchmarking.md#matched-controls)
+
+这些是论文发表后的工程验证，未复现论文的 A 股实证结果。升级到 0.5.0 后，请重新运行旧版公开数据验证，避免下一交易日的可用性影响当日选股。
+
 ## 先跑起来
 
 ```bash

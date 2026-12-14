@@ -223,3 +223,62 @@ default; missing and untestable dates/tests remain inspectable. See the
 [API and assumptions](factor_inference.md) and the
 [complete 213-factor synthetic audit](audits/factor-inference-20261118/README.md).
 Inference remains separate from held-out selection and portfolio returns.
+
+## Matched controls
+
+These **synthetic engineering checks** use one rolling primitive and a
+three-date account. They do not reproduce the paper's GPU comparison, full
+factor pipeline, A-share data or performance estimates. No market data is read.
+
+In an isolated Python 3.11 environment with the project dependencies installed,
+add the optional comparator. Run twice in separate processes from the checkout.
+
+```bash
+python -m pip install pyqlib==0.9.7 pandas==2.3.3
+PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python scripts/compare_research.py --qlib
+```
+
+Without `--qlib`, the other three checks need only the base dependencies.
+[First run](benchmarks/controls-20261214-1.json) and
+[repeat](benchmarks/controls-20261214-2.json) used clean commit
+`1d3298c7c366a08cad2101fb28e2158918ccfb8f`, macOS 26.6.2 arm64, Apple M5,
+CPU only, CUDA unavailable, Python 3.11.18, PyTorch 2.15.0, NumPy 2.4.6.
+Costs and slippage are zero. Both files include raw samples.
+
+### One rolling mean
+
+Generate FP64 inputs with seed 42, 5% random missingness and an additional
+3% exclusion probability. Force an empty initial window in column one.
+Both implementations start with resident values and masks, apply the mask,
+require 20 calendar rows and at least one included value, and return NumPy
+arrays with NaNs. Compare empty cells and values before timing. Maximum
+absolute difference was below 6e-14. Alternate method order, discard two
+warm-ups per method and retain ten samples each. Median milliseconds follow.
+
+| Dates × assets | pandas run 1 / 2 | PyTorch run 1 / 2 | Changed by exclusion order / eligible |
+|---|---:|---:|---:|
+| 250 × 50 | 0.617 / 0.523 | 0.106 / 0.092 | 4,415 / 10,627 |
+| 750 × 200 | 3.060 / 2.637 | 1.264 / 1.011 | 57,446 / 134,808 |
+| 750 × 1,000 | 12.551 / 12.631 | 7.572 / 7.728 | 283,280 / 674,070 |
+
+The final column compares input exclusion to filtering only the current output
+after rolling over observed prices. Count absolute differences above 1e-10
+on shared eligible cells. These random exclusions are not a market frequency
+estimate. Timings include masking and output conversion, exclude data creation,
+and depend on hardware, libraries and system load. This is separate from protocol v1.
+
+### Qlib warm-up
+
+On [100, 100, missing, 102, 99, 104], Qlib's three-row Mean operator emits
+100 on both initial dates. mlquant marks both unavailable. From date three
+the outputs agree within 1e-10 (100, 101, 100.5, 101⅔). The test invokes
+the pinned internal Qlib operator with an in-memory column, bypassing provider
+history and caches. It tests neither framework's end-to-end data alignment.
+
+### Blocked sale
+
+Start fully invested in A. At flat prices switch to B. On the next date
+A returns −10% and B +10%. Complete fills produce a terminal 1.10 per unit
+invested. Blocking the switch-date sale leaves no cash to buy B and produces
+0.90. Both cash ledgers mark old positions before trading. The returns are
+chosen to expose the accounting difference and carry no predictive information.
