@@ -1,0 +1,18 @@
+<svg viewBox="0 0 870 344" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Annualized returns for three ETF baselines">
+<rect width="870" height="344" rx="16" fill="#112c39"/>
+<g font-family="Arial,sans-serif" fill="#f5f9fb">
+<text x="30" y="44" font-size="24" font-weight="bold">Annualized return</text>
+<g font-size="17"><circle cx="590" cy="38" r="7" fill="#9ebccc"/><text x="606" y="44">0 bps</text>
+<circle cx="711" cy="38" r="7" fill="#63dfba"/><text x="727" y="44">7 bps</text>
+<path d="M550 69V285" stroke="#f5f9fb" stroke-width="1"/>
+<text x="550" y="64" text-anchor="middle" font-size="13">0%</text>
+<text x="30" y="105">Equal weight</text>
+<rect x="550" y="80" width="110.87812185287476" height="16" fill="#9ebccc"/><text x="669.8781218528748" y="94" text-anchor="start">4.82%</text>
+<rect x="550" y="102" width="110.45423746109009" height="16" fill="#63dfba"/><text x="669.4542374610901" y="116" text-anchor="start">4.80%</text>
+<text x="30" y="177">20-day momentum</text>
+<rect x="550" y="152" width="71.86293601989746" height="16" fill="#9ebccc"/><text x="630.8629360198975" y="166" text-anchor="start">3.12%</text>
+<rect x="467.6780045032501" y="174" width="82.32199549674988" height="16" fill="#63dfba"/><text x="458.6780045032501" y="188" text-anchor="end">-3.58%</text>
+<text x="30" y="249">Alpha101 mean</text>
+<rect x="550" y="224" width="156.63679838180542" height="16" fill="#9ebccc"/><text x="715.6367983818054" y="238" text-anchor="start">6.81%</text>
+<rect x="296.18948698043823" y="246" width="253.81051301956177" height="16" fill="#63dfba"/><text x="287.18948698043823" y="260" text-anchor="end">-11.04%</text>
+<text x="30" y="320" fill="#c5d6dd" font-size="15">20 ETFs   /   2021–2024   /   Fixed targets   /   Linux run 1   /   Public data, no trained model</text></g></g></svg>

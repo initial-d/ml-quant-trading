@@ -147,6 +147,8 @@ the same result.
 
 ## Follow-up for issue #22: 20 ETFs (2026-12-13)
 
+[Read the case study](article_etf_costs.md) · [Explore the cost grid](https://initial-d.github.io/ml-quant-trading/explorer.html) · [Saved Linux run 1 CSV](audits/etf20-20261213/cost_sensitivity.csv)
+
 This public-data follow-up checks whether the same three baselines can be
 evaluated on a wider panel after the earlier provider failures in
 [issue #22](https://github.com/initial-d/ml-quant-trading/issues/22). The first

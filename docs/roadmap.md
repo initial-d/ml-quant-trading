@@ -14,7 +14,7 @@ easier to trust, and easier to extend.
   [bootstrap confidence intervals](https://github.com/initial-d/ml-quant-trading/issues/64),
   [cross-market public validation](https://github.com/initial-d/ml-quant-trading/issues/65),
   and [cost/slippage stress scenarios](https://github.com/initial-d/ml-quant-trading/issues/63).
-- Publish the package to PyPI so new users can install a tagged release without cloning.
+- [Choose a scoped first issue](https://github.com/initial-d/ml-quant-trading/labels/good%20first%20issue) and report the environment, including failed attempts.
 - Keep the contributor funnel focused on a small set of current, reviewable issues.
 
 ## Completed Launch Items

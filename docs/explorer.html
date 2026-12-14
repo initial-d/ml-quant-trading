@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What changes a backtest? · MLQuant</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:26px 5vw 48px;max-width:1070px;color:#132c39;background:#f4f6f4;font:16px/1.55 system-ui,sans-serif}
+nav,section header,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+a{color:#00675b;text-underline-offset:4px}nav{border-bottom:1px solid #b9ccca;padding-bottom:16px}
+nav a:first-child{font-weight:800;letter-spacing:.08em;text-decoration:none}
+h1,h2,p{margin:0 0 12px}h1{font:normal clamp(36px,5vw,62px)/1.1 Georgia,serif;letter-spacing:-.035em;margin-top:34px}
+h2{font-size:22px;letter-spacing:-.03em}p{max-width:75ch}section{margin:28px 0;background:white;padding:clamp(16px,3vw,32px);border-radius:16px;border:1px solid #d3dfdc}
+small,.tag{font:700 12px/1.5 ui-monospace,monospace;letter-spacing:.07em;color:#00675b;text-transform:uppercase}
+button,select{cursor:pointer;color:inherit;font:600 15px system-ui;background:#fff;border:1px solid #bccfcb;border-radius:9px;padding:10px}
+button[aria-pressed=true]{color:white;background:#134956;border-color:#134956}button:hover{border-color:#134956}
+.controls{margin:22px 0}#plot{display:grid;gap:18px;font-variant-numeric:tabular-nums}
+.row{display:grid;grid-template-columns:145px 1fr 90px;align-items:center;gap:12px}
+.track{background:#f1f5f4;height:26px;position:relative;border-radius:4px}
+.bar,.zero{position:absolute;height:100%}.bar{background:#007765;border-radius:3px}.neg{background:#b54b29}.zero{border-left:1px solid #38545d}
+strong{text-align:right}aside{background:#edf6f3;border-left:3px solid #007765;padding:14px 16px;margin:24px 0 16px}
+footer,.note{font-size:14px;color:#475f68}label{display:inline-block;padding:8px 0}input{accent-color:#00675b;width:18px;height:18px;vertical-align:middle}
+@media(max-width:600px){.row{grid-template-columns:1fr auto;gap:4px}.track{grid-row:2;grid-column:1/3}button{padding:10px 8px}nav{font-size:14px}}
+</style>
+<nav><a href="./">MLQUANT / LAB</a><a href="paper.html">Paper ↗</a><a href="https://github.com/initial-d/ml-quant-trading">GitHub ↗</a></nav>
+<main>
+<h1>What changes a backtest?</h1>
+<p>Change one assumption at a time. These checks extend the research code. The paper’s A-share models and proprietary data are outside this experiment.</p>
+<section>
+<header><small>01 / Public data · 20 ETFs</small><small>2021–2024 · Linux run 1</small></header>
+<h2>How much does turnover cost?</h2>
+<p>Choose one of four recorded costs per unit of absolute target change. The portfolio targets stay fixed. The 7 bps case combines 5 bps of fees with 2 bps of slippage.</p>
+<div class="controls"><div id="rates" role="group" aria-label="Effective cost"></div>
+<select id="metric" aria-label="Metric"><option value="ann_return">Annualized return</option><option value="max_dd">Maximum drawdown</option><option value="final_equity">Final wealth per $1</option><option value="turnover">Daily turnover</option></select></div>
+<div id="plot" aria-live="polite"></div>
+<aside id="readout"></aside>
+<p class="note">Fixed universe, 1,005 dates. Drawdown is a loss magnitude. Turnover is half the absolute target change, averaged after entry. No impact or tax model. Refetches differed across runs. No investment inference.</p>
+<a href="audits/etf20-20261213/cost_sensitivity.csv" download>Download 12 observations</a> · <a href="validation_yfinance_cross_market_5_20261206.html">Protocol &amp; limitations</a> · <a href="article_etf_costs.html">Read the study</a>
+</section>
+<section>
+<small>02 / Synthetic arithmetic · three-day window</small>
+<h2>Does an excluded close stay in the window?</h2>
+<p>Closes are 100, 100, 110 and 102. Day 3 hits the assumed upper band. Both policies hide its factor output.</p>
+<label><input type="checkbox" checked id="mask"> Exclude day 3 before computing the mean</label>
+<aside id="mean" aria-live="polite"></aside>
+<a href="mask-first-example.html">Inspect the four-day calculation</a>
+</section>
+<section>
+<small>03 / Synthetic accounting · zero fees</small>
+<h2>Can a blocked sale fund a purchase?</h2>
+<p>Start with $1 in A. At unchanged prices, request a switch to B. The next day A loses 10% and B gains 10%.</p>
+<label><input type="checkbox" checked id="lock"> Block the sale of A on the switch date</label>
+<aside id="wealth" aria-live="polite"></aside>
+<a href="constrained_backtest.html">Inspect the accounting rules</a>
+</section>
+</main>
+<footer>Research diagnostics only · No orders, live prices or simulated market forecasts.</footer>
+<script>
+const rows = [
+  {
+    "strategy": "equal_weight",
+    "effective_costs_bps": 0.0,
+    "ann_return": 0.048207879066467285,
+    "max_dd": 0.20201385021209717,
+    "final_equity": 1.2065523862838745,
+    "turnover": 0.0004980079829692841
+  },
+  {
+    "strategy": "momentum_20",
+    "effective_costs_bps": 0.0,
+    "ann_return": 0.031244754791259766,
+    "max_dd": 0.23560230433940887,
+    "final_equity": 1.1305452585220337,
+    "turnover": 0.1904880404472351
+  },
+  {
+    "strategy": "alpha101_mean",
+    "effective_costs_bps": 0.0,
+    "ann_return": 0.06810295581817627,
+    "max_dd": 0.20213919878005981,
+    "final_equity": 1.3005046844482422,
+    "turnover": 0.5184262990951538
+  },
+  {
+    "strategy": "equal_weight",
+    "effective_costs_bps": 7.0,
+    "ann_return": 0.04802358150482178,
+    "max_dd": 0.20201393961906433,
+    "final_equity": 1.2057065963745117,
+    "turnover": 0.0004980079829692841
+  },
+  {
+    "strategy": "momentum_20",
+    "effective_costs_bps": 7.0,
+    "ann_return": -0.03579217195510864,
+    "max_dd": 0.2699767053127289,
+    "final_equity": 0.8647111058235168,
+    "turnover": 0.1904880404472351
+  },
+  {
+    "strategy": "alpha101_mean",
+    "effective_costs_bps": 7.0,
+    "ann_return": -0.11035239696502686,
+    "max_dd": 0.4277324974536896,
+    "final_equity": 0.6273019909858704,
+    "turnover": 0.5184262990951538
+  },
+  {
+    "strategy": "equal_weight",
+    "effective_costs_bps": 15.0,
+    "ann_return": 0.047812700271606445,
+    "max_dd": 0.20201383531093597,
+    "final_equity": 1.2047395706176758,
+    "turnover": 0.0004980079829692841
+  },
+  {
+    "strategy": "momentum_20",
+    "effective_costs_bps": 15.0,
+    "ann_return": -0.10712307691574097,
+    "max_dd": 0.39731892943382263,
+    "final_equity": 0.6364322304725647,
+    "turnover": 0.1904880404472351
+  },
+  {
+    "strategy": "alpha101_mean",
+    "effective_costs_bps": 15.0,
+    "ann_return": -0.2782338261604309,
+    "max_dd": 0.7306870222091675,
+    "final_equity": 0.27244067192077637,
+    "turnover": 0.5184262990951538
+  },
+  {
+    "strategy": "equal_weight",
+    "effective_costs_bps": 30.0,
+    "ann_return": 0.04741835594177246,
+    "max_dd": 0.20201341807842255,
+    "final_equity": 1.2029324769973755,
+    "turnover": 0.0004980079829692841
+  },
+  {
+    "strategy": "momentum_20",
+    "effective_costs_bps": 30.0,
+    "ann_return": -0.22705209255218506,
+    "max_dd": 0.6546758413314819,
+    "final_equity": 0.3580407202243805,
+    "turnover": 0.1904880404472351
+  },
+  {
+    "strategy": "alpha101_mean",
+    "effective_costs_bps": 30.0,
+    "ann_return": -0.5126297473907471,
+    "max_dd": 0.9432401061058044,
+    "final_equity": 0.056905217468738556,
+    "turnover": 0.5184262990951538
+  }
+];
+const byId = id => document.getElementById(id);
+const names = {equal_weight:"Equal weight",momentum_20:"20-day momentum",alpha101_mean:"Alpha101 mean"};
+let rate = 7;
+for(const value of [0,7,15,30]){
+  const button=document.createElement("button");
+  button.textContent=value+" bps";
+  button.onclick=()=>{rate=value; draw()};
+  byId("rates").append(button," ");
+}
+function draw(){
+  for(const b of byId("rates").children) b.setAttribute("aria-pressed",parseInt(b.textContent)===rate);
+  const metric=byId("metric").value;
+  const [lo,hi,caption]={
+    ann_return:[-.55,.1,"The two rotation baselines change sign between 0 and 7 bps. Equal weight changes little because this engine charges changes in targets and ignores drift."],
+    turnover:[0,.6,"The weights are frozen, so turnover stays the same at every cost."],
+    max_dd:[0,1,"Longer bars indicate a larger peak-to-trough loss."],
+    final_equity:[0,1.4,"Values below $1 finish below starting wealth. This is cumulative over four years."]
+  }[metric];
+  const pos=v=>100*(v-lo)/(hi-lo);
+  byId("plot").replaceChildren();
+  for(const r of rows.filter(r=>r.effective_costs_bps===rate)){
+    const v=r[metric], el=document.createElement("div");
+    el.className="row";
+    const label=metric==="final_equity"?"$"+v.toFixed(3):(100*v).toFixed(2)+"%";
+    el.innerHTML=`<span>${names[r.strategy]}</span><div class="track"><div class="bar ${v<0?"neg":""}" style="left:${pos(Math.min(0,v))}%;width:${Math.abs(pos(v)-pos(0))}%"></div><i class="zero" style="left:${pos(0)}%"></i></div><strong>${label}</strong>`;
+    byId("plot").append(el);
+  }
+  byId("readout").textContent=caption;
+}
+function examples(){
+  byId("mean").textContent=byId("mask").checked?"Day 4 mean = (100 + 102) / 2 = 101.":"Day 4 mean = (100 + 110 + 102) / 3 = 104.";
+  byId("wealth").textContent=byId("lock").checked?"Still holding A. No cash for B. Final wealth = $0.90.":"Fully switched to B. Final wealth = $1.10.";
+}
+byId("metric").onchange=draw;
+byId("lock").onchange=byId("mask").onchange=examples;
+draw();examples();
+</script>
+</html>
