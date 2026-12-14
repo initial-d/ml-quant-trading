@@ -1,149 +1,96 @@
-# ml-quant-trading
+# [![ml-quant-trading — Cross-sectional research with 213 mask-first factors in PyTorch](docs/assets/research-cover.svg)](https://initial-d.github.io/ml-quant-trading/)
 
-[![ml-quant-trading — 213 mask-aware PyTorch factors for cross-sectional portfolio optimization](docs/assets/research-cover.svg)](https://initial-d.github.io/ml-quant-trading/)
+<p align="center">
+  <a href="https://arxiv.org/abs/2507.07107">Paper</a> ·
+  <a href="https://initial-d.github.io/ml-quant-trading/explorer.html">Lab</a> ·
+  <a href="https://colab.research.google.com/github/initial-d/ml-quant-trading/blob/main/notebooks/quickstart_colab.ipynb">Colab</a> ·
+  <a href="README.zh-CN.md">简体中文</a> ·
+  <a href="README.zh-TW.md">繁體中文</a>
+</p>
 
-[![CI](https://github.com/initial-d/ml-quant-trading/actions/workflows/ci.yml/badge.svg)](https://github.com/initial-d/ml-quant-trading/actions/workflows/ci.yml)
-[![GitHub stars](https://img.shields.io/github/stars/initial-d/ml-quant-trading?style=flat&logo=github&label=Stars)](https://github.com/initial-d/ml-quant-trading/stargazers)
-[![Release](https://img.shields.io/github/v/release/initial-d/ml-quant-trading?display_name=tag)](https://github.com/initial-d/ml-quant-trading/releases)
-[![PyPI](https://img.shields.io/pypi/v/mlquantx.svg)](https://pypi.org/project/mlquantx/)
-[![arXiv](https://img.shields.io/badge/arXiv-2507.07107-b31b1b.svg)](https://arxiv.org/abs/2507.07107)
-[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://www.python.org/downloads/)
-[![MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-
-[English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
-
-**Mask-first factor research and cross-sectional portfolio optimization in PyTorch.**
-
-In Chinese A-shares, dropping a limit-day signal can still leave the closing
-price in tomorrow’s rolling window. [Yimin Du’s paper](https://arxiv.org/abs/2507.07107)
-filters inputs before rolling. Trace **213 factors** from price observations
-through forecasts, portfolio weights and trading costs.
-
-[**Run in Colab**](https://colab.research.google.com/github/initial-d/ml-quant-trading/blob/main/notebooks/quickstart_colab.ipynb)
-· [**Try the interactive lab**](https://initial-d.github.io/ml-quant-trading/explorer.html)
-· [**Read the paper**](https://initial-d.github.io/ml-quant-trading/paper.html)
-· [**Paper to code**](docs/reproducing_paper.md)
-· [**Cite**](CITATION.cff)
+Trace a signal from the first price in a rolling window to the cost of
+rebalancing a portfolio. **ml-quant-trading** implements the mask-first
+approach in [Yimin Du’s paper on Chinese A-shares](docs/reproducing_paper.md).
 
 ## Quick start
 
 ```bash
-python -m pip install --upgrade mlquantx
+python -m pip install -U mlquantx
 mlquant demo
 ```
 
-The CPU demo trains an MLP on a [synthetic panel](docs/research_card.md)
-of **500 dates × 200 stocks** and evaluates the final 200 dates. No API key
-is required. Inspect turnover and costs in `artifacts/small/summary.md`
-or use `artifacts/small/summary.json`. The demo excludes the paper’s
-licensed A-share panel.
+Run the full pipeline on a CPU without an API key. The demo uses 500 dates
+and 200 synthetic stocks, reserving the final 200 dates for evaluation.
+Find turnover and costs in `artifacts/small/summary.md` and `summary.json`.
+The paper uses a separate, licensed A-share panel.
 
-**Upgrading from 0.4.1 or earlier?** Regenerate features, predictions and
-weights together. Re-run public validation after the
-[0.5.0 fix](https://github.com/initial-d/ml-quant-trading/releases/tag/v0.5.0)
+<details>
+<summary>Upgrading from 0.4.1 or earlier</summary>
+
+Regenerate features, predictions and weights together. Re-run public
+validation after the [0.5.0 fix](https://github.com/initial-d/ml-quant-trading/releases/tag/v0.5.0)
 for [next-day availability](docs/public_data_validation.md#signal-date-availability).
+
+</details>
 
 ## Why masking order matters
 
-Take four synthetic closes **100, 100, 110, 102**. Day 3 hits the upper price limit.
-Hiding day 3’s output leaves day 4’s three-day mean at **104**. Excluding
-110 from the inputs gives **101**, the mean of 100 and 102.
+A stock closes at its upper price limit. Dropping that day’s signal still
+leaves the price in tomorrow’s moving average.
+
+Take four synthetic closes of **100, 100, 110 and 102**. If 110 hits the
+limit, filtering the output leaves the next three-day mean at **104**.
+Masking the input first gives **101**, the mean of 100 and 102.
 
 ```math
 \bar{x}_{t,i}^{(w)} =
 \frac{\sum_{k=0}^{w-1} m_{t-k,i}\,x_{t-k,i}}
      {\sum_{k=0}^{w-1} m_{t-k,i}}
-\qquad m_{t,i}\in\{0,1\}
 ```
 
-The mask $m_{t,i}$ selects eligible prices for asset $i$ over $w$ dates.
-[`ts_mean`](src/mlquant/features/tensor_factors.py) marks a window invalid
-during warm-up or when the denominator is zero. The same observed close
-can still price a holding or complete a historical return label.
+The binary mask $m_{t,i}$ selects eligible prices for stock $i$ over $w$ dates.
+[`ts_mean`](src/mlquant/features/tensor_factors.py) marks warm-up rows and
+empty windows invalid. An excluded close can still value a holding or
+complete a return label. Those decisions use [separate masks](docs/mask_contract.md).
 
-[![Day 4 rolling mean with the limit close included (104) or excluded (101)](docs/assets/mask-first-preview.png)](https://initial-d.github.io/ml-quant-trading/mask-first-example.html)
-
-[Run in Colab](https://colab.research.google.com/github/initial-d/ml-quant-trading/blob/main/notebooks/mask_first_colab.ipynb)
-· [Reproduce locally](scripts/reproduce_mask_first_example.py)
-· [Check the mask contract](docs/mask_contract.md)
+[Step through the four days](https://initial-d.github.io/ml-quant-trading/mask-first-example.html)
+· [Open in Colab](https://colab.research.google.com/github/initial-d/ml-quant-trading/blob/main/notebooks/mask_first_colab.ipynb)
+· [Run locally](scripts/reproduce_mask_first_example.py)
 
 ## From signals to holdings
 
 ![Panel fields and masks have shape T × N. Factor inputs produce T × N × 213 features. Historical labels enter training only. Buy and sell permissions enter the constrained backtest separately from target weights.](docs/assets/research-pipeline.svg)
 
-### Which factors survive multiple testing?
+### Factor construction
 
-A [synthetic screening audit](docs/audits/factor-inference-20261118/README.md) tested
-mean daily Pearson IC and Spearman RankIC for each of 213 factors. Using
-Newey–West standard errors at lag 5, **19 of 426 tests** met the 5% threshold.
-**Zero** passed after [Benjamini–Yekutieli correction](docs/factor_inference.md)
-across all 426 tests.
-
-A [walk-forward check](docs/audits/factor-walk-forward-20261119/README.md)
-repeated selection on 200-row training windows with a one-row purge.
-No factor qualified in any of the six folds.
-
-### What information reaches the model?
-
-The demo uses an [MLP](src/mlquant/models/nets.py) with [Adjusted MSE](src/mlquant/models/losses.py).
-At $\gamma=0.1$, opposite-sign predictions carry **11×** the weight of
-same-sign predictions at equal squared error. The Python API also provides
-a Transformer that attends across factors and [GBM augmentation](src/mlquant/training/augment.py).
-
-[Walk-forward refitting](docs/model_walk_forward.md) trains a fresh MLP for
-each test window. With the default one-row gap, the last training label
-ends before the first test signal.
-
-### Can the portfolio reach its target?
-
-Equation 4 in the paper trades off forecast return and risk for a fully
-invested, long-only portfolio with a per-stock cap.
-
-```math
-\begin{aligned}
-\max_{w}\quad & \hat{\mu}_t^\top w - \alpha w^\top \hat{\Sigma}_t w \\
-\text{subject to}\quad & \mathbf{1}^\top w=1,\quad 0\le w_i\le w_{\max}
-\end{aligned}
-```
-
-The [Markowitz optimizer](src/mlquant/portfolio/markowitz.py) uses Ledoit–Wolf shrinkage
-by default. It factors the covariance matrix and reuses a warm-started CVXPY
-problem for each universe size. Vary risk aversion $\alpha$ to trace the
-[efficient frontier](src/mlquant/portfolio/frontier.py).
-
-| Accounting mode | What happens after a price move? |
-|---|---|
-| `target_difference` (demo) | Fees apply at entry and to changes in target weights. Constant targets incur no further fees. |
-| [`self_financing`](docs/self_financing_backtest.md) | Mark holdings, then fund trades and fees from portfolio value. Restoring 50/50 after drift can cost money. |
-| [`constrained`](docs/constrained_backtest.md) | Enforce separate buy and sell permissions. A blocked sale leaves the holding in place and yields no cash for replacement buys. |
-
-[Replay a blocked sale](docs/benchmarking.md#blocked-sale)
-· [Inspect partial fills and capacity](docs/capital_capacity.md)
-· [Compare cost-aware rebalancing](docs/cost_aware_rebalance.md)
-
-## Work with the factor library
-
-The CPU/CUDA engine supports 204 handcrafted factors and 9 Alpha101 formulas.
+The engine runs **204 handcrafted factors** and **9 Alpha101 formulas**
+on CPU or CUDA. Start with three factors on a synthetic panel.
 
 ```python
+import mlquant.features as ft
 from mlquant.data import make_panel
-from mlquant.features import apply_limit_mask, compute_legacy_set
 
-panel = make_panel(source="synthetic", n_dates=250, n_stocks=50, seed=42)
-features, valid, names = compute_legacy_set(
-    apply_limit_mask(panel),
-    names=("better_001", "best_001", "old_042"),
+panel = make_panel(
+    n_dates=250, n_stocks=50, seed=42
 )
-print(features.shape, valid.shape)
-# torch.Size([250, 50, 3]) torch.Size([250, 50])
+x, valid, _ = ft.compute_legacy_set(
+    ft.apply_limit_mask(panel),
+    names=(
+        "better_001",
+        "best_001",
+        "old_042",
+    ),
+)
+print(tuple(x.shape))  # (250, 50, 3)
 ```
 
-Omit `names` to stack all 213 features with a joint validity mask. For
-[daily IC screening](docs/benchmarking.md#daily-ic-screening), stream individual
-values and masks with [`iter_legacy_factors`](docs/benchmarking.md#consume-one-factor-at-a-time).
+Omit `names` to stack all 213 factors with a joint mask. For
+[daily IC screening](docs/benchmarking.md#daily-ic-screening),
+[`iter_legacy_factors`](docs/benchmarking.md#consume-one-factor-at-a-time)
+streams one factor and its own mask at a time.
 
 <details>
-<summary><strong>Explore all 213 features by family</strong></summary>
+<summary>Factor families and handbooks</summary>
 
 | Family | Count | Inputs and ideas |
 |---|---:|---|
@@ -157,59 +104,130 @@ values and masks with [`iter_legacy_factors`](docs/benchmarking.md#consume-one-f
 
 </details>
 
-**Bring your own data.** Load a [local tab-separated file](src/mlquant/data/loaders.py)
-or install `python -m pip install 'mlquantx[data]'` for AkShare, Baostock
-and yfinance. Check coverage and provider revisions in the
-[public-data walkthrough](docs/public_data_mini_reproduction.md).
+<details>
+<summary>Load your own data</summary>
 
-## Engineering benchmarks
+Start with a [two-asset CSV](scripts/panel_from_csv_example.py) or load a
+[tab-separated panel](src/mlquant/data/loaders.py). Install
+`python -m pip install 'mlquantx[data]'` for AkShare, Baostock and yfinance.
+Check coverage and revisions in the [public-data walkthrough](docs/public_data_mini_reproduction.md).
 
-### One rolling mean on CPU
+</details>
 
-On the 750 × 1,000 panel, the masked 20-row mean took **7.57–7.73 ms in
-PyTorch** and **12.55–12.63 ms in pandas** across two runs. Both paths used
-the same synthetic FP64 inputs, masks and warm-up policy.
+### Statistical inference
 
-[![Apple M5 single-thread CPU timings for three panel sizes, showing both runs](docs/assets/research-cpu.svg)](docs/benchmarking.md#matched-controls)
+In a [synthetic audit](docs/audits/factor-inference-20261118/README.md),
+**19 of 426 tests** met the 5% threshold. **None** survived
+[Benjamini–Yekutieli correction](docs/factor_inference.md).
 
-These are median call times on one Apple M5. They cover a single operation,
-exclude input generation and say nothing about portfolio returns.
-[Protocol and environment](docs/benchmarking.md#matched-controls) ·
-[Raw run 1](docs/benchmarks/controls-20261214-1.json) ·
-[Raw run 2](docs/benchmarks/controls-20261214-2.json)
+The audit tested each factor’s mean daily Pearson IC and Spearman RankIC
+using Newey–West standard errors at lag 5. A separate
+[walk-forward check](docs/audits/factor-walk-forward-20261119/README.md)
+used 200 training rows and a one-row gap. No factor qualified in any of
+the six folds.
 
-### CUDA and numerical trade-offs
+### Forecasts
 
-On an RTX 5060 Laptop GPU, two 750 × 1,000 synthetic EWMA runs averaged
-**0.36 and 0.42 ms** with the opt-in parallel scan versus **37.03 and
-35.93 ms** with the sequential recurrence. These timings cover one primitive
-on GPU-resident inputs. The scan changes summation order and can lose
-precision under cancellation. The sequential path remains the default.
+The demo trains an [MLP](src/mlquant/models/nets.py) with
+[Adjusted MSE](src/mlquant/models/losses.py). At $\gamma=0.1$, a prediction with the
+wrong sign carries **11×** the weight of one with the right sign at equal
+squared error. The Python API also offers a factor-axis
+Transformer and [GBM augmentation](src/mlquant/training/augment.py).
 
-[CUDA method and counterexample](docs/benchmarking.md#opt-in-cuda-ewma) ·
-[Raw timings](docs/benchmarks/ewma-20261213.jsonl) · [Community benchmark board](docs/benchmark_board.md)
+[Walk-forward refitting](docs/model_walk_forward.md) trains a fresh model
+for each test window. The default gap keeps the last training label
+strictly before the first test signal.
 
-## Public-data experiment · 20 ETFs
+### Portfolio construction
 
-What happens if you keep every target weight fixed and change only the
-trading cost? In the first Linux run, **both rotation rules turned negative
-at 7 bps**. Equal weight barely changed because the engine charged target
-changes and omitted the trades needed to correct drift.
+The [Markowitz optimizer](src/mlquant/portfolio/markowitz.py) balances
+forecast return against risk. Equation 4 of the paper assumes full investment,
+long-only positions and a cap on each stock.
+
+```math
+\begin{aligned}
+\max_{w}\quad & \hat{\mu}_t^\top w - \alpha w^\top \hat{\Sigma}_t w \\
+\text{subject to}\quad & \mathbf{1}^\top w=1,\quad 0\le w_i\le w_{\max}
+\end{aligned}
+```
+
+By default, the optimizer estimates covariance with Ledoit–Wolf shrinkage
+and reuses a warm-started CVXPY problem for each universe size.
+Vary $\alpha$ to trace the [efficient frontier](src/mlquant/portfolio/frontier.py).
+
+### Trading costs
+
+Even a constant 50/50 target can require trading. When one stock rises
+faster than the other, restoring equal weights costs money.
+
+| Accounting mode | How trades enter the backtest |
+|---|---|
+| `target_difference` · default | Charge for entry and changes in targets. Drift alone incurs no fee. |
+| [`self_financing`](docs/self_financing_backtest.md) | Mark holdings, then pay for trades and fees from portfolio value. |
+| [`constrained`](docs/constrained_backtest.md) | Check buys and sells separately. A blocked sale releases no cash. |
+
+[Blocked sales](docs/benchmarking.md#blocked-sale) ·
+[Partial fills and capacity](docs/capital_capacity.md) ·
+[Cost-aware rebalancing](docs/cost_aware_rebalance.md)
+
+## Cost sensitivity across 20 ETFs
+
+With the same target weights across cost scenarios, **both rotation rules
+turned negative at 7 bps** in the first Linux run. Equal weight barely
+changed because the default accounting omitted rebalancing after drift.
 
 [![Annualized returns at 0, 7, 15 and 30 bps. At 7 bps, equal weight returned 4.80%, momentum −3.58% and Alpha101 mean −11.04%.](docs/assets/research-etf.svg)](https://initial-d.github.io/ml-quant-trading/explorer.html)
 
-This 2021–2024 yfinance example uses a fixed universe, three simple rules
-and no trained model. It omits historical membership, taxes and market impact.
-Refetches differed across machines. The figures illustrate cost sensitivity
-and do not establish future returns or reproduce the paper’s A-share results.
+The [2021–2024 public-data experiment](docs/validation_yfinance_cross_market_5_20261206.md#follow-up-for-issue-22-20-etfs-2026-12-13)
+used a fixed universe from yfinance and three rules without a trained
+model. It excluded historical membership changes, taxes and market impact.
+Downloads varied across machines. These returns illustrate cost sensitivity only.
 
-[Change the cost](https://initial-d.github.io/ml-quant-trading/explorer.html)
+[Adjust costs](https://initial-d.github.io/ml-quant-trading/explorer.html)
 · [Recalculate in Colab](https://colab.research.google.com/github/initial-d/ml-quant-trading/blob/main/notebooks/etf_costs.ipynb)
-· [Commands and limitations](docs/validation_yfinance_cross_market_5_20261206.md#follow-up-for-issue-22-20-etfs-2026-12-13)
 · [English analysis](https://github.com/initial-d/ml-quant-trading/discussions/126)
 · [知乎实验解读](https://zhuanlan.zhihu.com/p/2115904434173756007)
 
-## Extend or audit an experiment
+## Engineering benchmarks
+
+On a single Apple M5 thread, a masked 20-row mean took
+a median of 7.57–7.73 ms in PyTorch and 12.55–12.63 ms in pandas on a 750 × 1,000
+synthetic panel. Both used the same FP64 inputs, masks and warm-up policy.
+
+[![Apple M5 single-thread CPU timings for three panel sizes, showing both runs](docs/assets/research-cpu.svg)](docs/benchmarking.md#matched-controls)
+
+On an RTX 5060 Laptop GPU with synthetic inputs already in memory, the
+[parallel EWMA scan](docs/benchmarking.md#opt-in-cuda-ewma) averaged 0.36 and
+0.42 ms across two runs. The sequential recurrence averaged 37.03 and
+35.93 ms. It remains the default because the scan can lose precision
+through cancellation.
+
+<details>
+<summary>Timing protocol and raw measurements</summary>
+
+Both comparisons time individual operations on synthetic inputs.
+[CPU timings](docs/benchmarking.md#matched-controls) are medians excluding
+input generation. The GPU runs use 750 × 1,000 inputs already on the device.
+
+[CPU run 1](docs/benchmarks/controls-20261214-1.json) ·
+[CPU run 2](docs/benchmarks/controls-20261214-2.json) ·
+[CUDA runs](docs/benchmarks/ewma-20261213.jsonl) ·
+[Community benchmarks](docs/benchmark_board.md)
+
+</details>
+
+## Reproducibility
+
+The [paper guide](docs/reproducing_paper.md) maps each method to its
+implementation. The [research card](docs/research_card.md) distinguishes
+synthetic checks, public experiments and results that require licensed data.
+This project is for research and education only.
+
+<details>
+<summary>Audit tools, research agents and saved artifacts</summary>
+
+The [CSI 300 archive](docs/validation_dashboard.md) predates
+[protocol corrections](docs/reality_check.md).
 
 - **Check reproducibility.** Compare [Qlib warm-up behavior](docs/benchmarking.md#qlib-warm-up),
   inspect [six pipeline invariants](docs/article_en_six_pipeline_invariants.md)
@@ -220,11 +238,33 @@ and do not establish future returns or reproduce the paper’s A-share results.
 - **Inspect saved artifacts.** Explore the [100,000-row synthetic dataset](https://huggingface.co/datasets/dddyym/ml-quant-trading-synthetic)
   and [213-input MLP checkpoint](https://huggingface.co/dddyym/ml-quant-trading-synthetic-mlp).
 
-The [CSI 300 archive](docs/validation_dashboard.md) predates protocol
-corrections. Read the [limitations](docs/reality_check.md) before comparing
-historical results. This project supports research and education only.
+</details>
 
-## Community and recognition
+## Contributing
+
+[Pick a first issue](https://github.com/initial-d/ml-quant-trading/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
+or [share a reproduction](https://github.com/initial-d/ml-quant-trading/issues/new?template=reproduction_report.yml).
+Failed runs and negative results are welcome. Include the
+[reproduction details](docs/reproducibility_contract.md).
+
+<details>
+<summary>Development setup and tests</summary>
+
+The [0.5.0 CI run](https://github.com/initial-d/ml-quant-trading/actions/runs/49283353131)
+covers Python 3.9–3.11, **600+ tests** and a clean wheel installation.
+From a [source checkout](docs/start_here.md), run the suite locally.
+
+```bash
+python -m pip install -e '.[dev]'
+python -m pytest
+```
+
+[Contributor guide](CONTRIBUTING.md) · [CI](https://github.com/initial-d/ml-quant-trading/actions/workflows/ci.yml)
+
+</details>
+
+<details>
+<summary>Community contributions and independent reviews</summary>
 
 Listed in [Awesome Quant](https://github.com/wilsonfreitas/awesome-quant#factor-analysis).
 The [Awesome AI Trading Research review](https://github.com/ohselab/awesome-ai-trading-research/issues/1#issuecomment-5406093265)
@@ -237,40 +277,37 @@ ablation and flagging the short A-share sample and linear cost assumptions.
 | Independent CPU measurements | [Apple M4 #59](https://github.com/initial-d/ml-quant-trading/issues/59), [Windows #67](https://github.com/initial-d/ml-quant-trading/issues/67) |
 | Implementation and review | [Cost units #47](https://github.com/initial-d/ml-quant-trading/pull/47), [mask regression tests #68](https://github.com/initial-d/ml-quant-trading/pull/68), [CUDA scan #116](https://github.com/initial-d/ml-quant-trading/pull/116) |
 
-## Contributing
+[More community work](docs/community.md)
 
-The [0.5.0 CI run](https://github.com/initial-d/ml-quant-trading/actions/runs/49283353131)
-covers Python 3.9–3.11, **600+ tests** and a clean wheel installation.
-Start with the [setup guide](docs/start_here.md) or run the suite locally.
-
-```bash
-git clone https://github.com/initial-d/ml-quant-trading.git
-cd ml-quant-trading
-python -m pip install -e '.[dev]'
-python -m pytest
-```
-
-[Pick a first issue](https://github.com/initial-d/ml-quant-trading/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)
-or [share a reproduction](https://github.com/initial-d/ml-quant-trading/issues/new?template=reproduction_report.yml).
-Failures and negative results are welcome. Include the [reproduction details](docs/reproducibility_contract.md).
-See [community contributions](docs/community.md) and [contributor guide](CONTRIBUTING.md).
+</details>
 
 ## Citation
 
-Please cite the paper when using its mask-first approach to rolling factors.
+Yimin Du (2025). [*Machine Learning Enhanced Multi-Factor Quantitative Trading:
+A Cross-Sectional Portfolio Optimization Approach with Bias Correction*](https://arxiv.org/abs/2507.07107).
+
+<details>
+<summary>BibTeX</summary>
 
 ```bibtex
 @article{du2025mlquant,
-  title  = {Machine Learning Enhanced Multi-Factor Quantitative Trading:
-            A Cross-Sectional Portfolio Optimization Approach with Bias Correction},
+  title = {Machine Learning Enhanced
+    Multi-Factor Quantitative Trading:
+    A Cross-Sectional Portfolio
+    Optimization Approach with
+    Bias Correction},
   author = {Du, Yimin},
-  journal= {arXiv preprint arXiv:2507.07107},
-  year   = {2025},
-  doi    = {10.48550/arXiv.2507.07107},
-  url    = {https://arxiv.org/abs/2507.07107}
+  journal = {arXiv preprint
+    arXiv:2507.07107},
+  year = {2025},
+  doi = {10.48550/arXiv.2507.07107}
 }
 ```
 
-## License
+</details>
 
-MIT. See [LICENSE](LICENSE).
+[Project site](https://initial-d.github.io/ml-quant-trading/) ·
+[PyPI](https://pypi.org/project/mlquantx/) ·
+[Releases](https://github.com/initial-d/ml-quant-trading/releases) ·
+[Citation file](CITATION.cff) ·
+[MIT license](LICENSE)
