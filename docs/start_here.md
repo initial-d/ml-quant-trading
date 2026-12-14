@@ -94,6 +94,18 @@ If the run helped your work, a Star helps other researchers find the baseline.
 If you changed or evaluated the pipeline, a fork, issue, or reproduction report
 is more informative.
 
+### Build a Panel from a Two-Asset CSV
+
+From the repository root, run the [synthetic CSV example](../scripts/panel_from_csv_example.py).
+It sorts four dates, orders the columns as `AAA`, `BBB`, and builds a `(4, 2)`
+mask. The CSV skips `BBB` on `2024-01-02`, so the second row of the mask is
+`[True, False]`. The missing close stays at zero without forward-filling.
+
+```bash
+python scripts/panel_from_csv_example.py
+python -m pytest tests/test_panel_from_csv_example.py
+```
+
 ## 3. Try a Public-Data Notebook
 
 Since v0.4.0, public-data loaders require the optional `data` extra:
