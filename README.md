@@ -1,4 +1,4 @@
-# [![ml-quant-trading — Cross-sectional research with 213 mask-first factors in PyTorch](docs/assets/research-cover.svg)](https://initial-d.github.io/ml-quant-trading/)
+# <a name="ml-quant-trading"></a>[![ml-quant-trading — Cross-sectional research with 213 mask-first factors in PyTorch](docs/assets/research-cover.svg)](https://initial-d.github.io/ml-quant-trading/)
 
 <p align="center">
   <a href="https://arxiv.org/abs/2507.07107">Paper</a> ·
