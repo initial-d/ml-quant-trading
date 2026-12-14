@@ -28,9 +28,11 @@ def test_panel_from_csv_sorts_dates_and_masks_the_missing_cell():
     assert panel.close[1, 1].item() == 0.0
 
 
-def test_panel_from_csv_keeps_present_values():
-    panel = example.panel_from_csv(example.CSV_TEXT, example.TICKERS)
+def test_panel_from_csv_keeps_values_and_gap_in_requested_order():
+    panel = example.panel_from_csv(example.CSV_TEXT, ("BBB", "AAA"))
 
-    assert abs(panel.close[0, 0].item() - 10.00) < 1e-6
-    assert abs(panel.close[3, 1].item() - 20.40) < 1e-6
+    assert panel.stocks.tolist() == ["BBB", "AAA"]
+    assert panel.mask[1].tolist() == [False, True]
+    assert abs(panel.close[0, 1].item() - 10.00) < 1e-6
+    assert abs(panel.close[3, 0].item() - 20.40) < 1e-6
     assert panel.mask.sum().item() == 7
