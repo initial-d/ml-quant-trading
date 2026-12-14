@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## 0.5.0 - Auditable factor research (2026-12-14)
+
+### Upgrade and replay
+
+- Upgrade with `python -m pip install -U mlquantx`. Use `mlquantx[data]`
+  for optional public loaders. Regenerate features, predictions and weights
+  together. The CLI checks linked inputs and respects missing forecasts.
+- Re-run public validation produced through 0.4.1. Selection now uses only
+  signal-date availability. Archived results have not been retroactively fixed.
+- Compare the default target-difference accounting with [self-financing](docs/self_financing_backtest.md)
+  or [constrained fills](docs/constrained_backtest.md). See [capacity](docs/capital_capacity.md),
+  [cost-aware rebalancing](docs/cost_aware_rebalance.md) and [walk-forward training](docs/model_walk_forward.md).
+- Inspect [daily IC inference](docs/factor_inference.md), streaming factors,
+  optional linear rolling moments and the opt-in CUDA EWMA scan
+  [with numerical caveats](docs/benchmarking.md).
+
 ### Chunked soft RankIC
 
 - `RankICLoss` computes soft-rank columns in blocks above `chunk_size` (default
