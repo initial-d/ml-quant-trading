@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 322" width="1080" height="322" role="img" aria-label="ML Quant Trading — mask-first multi-factor research" font-family="Arial, Helvetica, sans-serif">
+<title>ML Quant Trading — mask-first multi-factor research</title>
+<rect width="1080" height="322" rx="18" fill="#0A2035"/>
+<defs>
+<pattern id="cells" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#123A50" rx="3"/></pattern>
+<linearGradient id="a" x2="1" y2="1"><stop stop-color="#1F6474"/><stop offset="1" stop-color="#0B3047"/></linearGradient>
+</defs>
+<text x="45" y="54" font-size="17" fill="#69E4C1" font-weight="700" text-anchor="start" letter-spacing="2">PYTORCH    /    QUANTITATIVE RESEARCH</text>
+<text x="42" y="136" font-size="73" fill="#FFFFFF" font-weight="700" text-anchor="start" letter-spacing="-2">ml-quant-trading</text>
+<text x="45" y="188" font-size="29" fill="#D6E7EF" font-weight="400" text-anchor="start" letter-spacing="0">Mask-first factors for cross-sectional</text>
+<text x="45" y="226" font-size="29" fill="#D6E7EF" font-weight="400" text-anchor="start" letter-spacing="0">portfolio optimization</text>
+<text x="45" y="286" font-size="16" fill="#69E4C1" font-weight="700" text-anchor="start" letter-spacing="1">213 FACTORS     /     CPU + CUDA     /     ARXIV 2507.07107</text>
+<g transform="translate(792 73) skewY(-10)">
+<rect x="-8.00" y="-8" width="276.00" height="204" rx="9" fill="url(#a)"/>
+<rect x="0.00" y="0" width="264.00" height="192" rx="0" fill="url(#cells)"/>
+</g>
+<g transform="translate(758 93) skewY(-10)">
+<rect x="-8.00" y="-8" width="276.00" height="204" rx="9" fill="url(#a)"/>
+<rect x="0.00" y="0" width="264.00" height="192" rx="0" fill="url(#cells)"/>
+</g>
+<g transform="translate(724 113) skewY(-10)">
+<rect x="-8.00" y="-8" width="276.00" height="204" rx="9" fill="url(#a)"/>
+<rect x="0.00" y="0" width="264.00" height="192" rx="0" fill="url(#cells)"/>
+<rect x="0.00" y="0" width="20.00" height="20" rx="3" fill="#216579"/>
+<rect x="0.00" y="48" width="20.00" height="20" rx="3" fill="#54C7B2"/>
+<rect x="0.00" y="96" width="20.00" height="20" rx="3" fill="#216579"/>
+<rect x="0.00" y="168" width="20.00" height="20" rx="3" fill="#31898C"/>
+<rect x="24.00" y="24" width="20.00" height="20" rx="3" fill="#216579"/>
+<rect x="24.00" y="96" width="20.00" height="20" rx="3" fill="#31898C"/>
+<rect x="24.00" y="120" width="20.00" height="20" rx="3" fill="#216579"/>
+<rect x="48.00" y="96" width="20.00" height="20" rx="3" fill="#54C7B2"/>
+<rect x="48.00" y="120" width="20.00" height="20" rx="3" fill="#31898C"/>
+<rect x="48.00" y="144" width="20.00" height="20" rx="3" fill="#216579"/>
+<rect x="72.00" y="0" width="20.00" height="20" rx="3" fill="#8FEED0"/>
+<rect x="72.00" y="24" width="20.00" height="20" rx="3" fill="#54C7B2"/>
+<rect x="72.00" y="48" width="20.00" height="20" rx="3" fill="#31898C"/>
+<rect x="72.00" y="72" width="20.00" height="20" rx="3" fill="#216579"/>
+<rect x="72.00" y="96" width="20.00" height="20" rx="3" fill="#8FEED0"/>
+<rect x="72.00" y="120" width="20.00" height="20" rx="3" fill="#54C7B2"/>
+<rect x="72.00" y="144" width="20.00" height="20" rx="3" fill="#31898C"/>
+<rect x="72.00" y="168" width="20.00" height="20" rx="3" fill="#216579"/>
+<rect x="96.00" y="48" width="20.00" height="20" rx="3" fill="#54C7B2"/>
+<rect x="96.00" y="72" width="20.00" height="20" rx="3" fill="#31898C"/>
+<rect x="96.00" y="96" width="20.00" height="20" rx="3" fill="#216579"/>
+<rect x="120.00" y="0" width="20.00" height="20" rx="3" fill="#31898C"/>
+<rect x="120.00" y="72" width="20.00" height="20" rx="3" fill="#54C7B2"/>
+<rect x="120.00" y="96" width="20.00" height="20" rx="3" fill="#31898C"/>
+<rect x="120.00" y="168" width="20.00" height="20" rx="3" fill="#54C7B2"/>
+<rect x="144.00" y="24" width="20.00" height="20" rx="3" fill="#31898C"/>
+<rect x="144.00" y="96" width="20.00" height="20" rx="3" fill="#54C7B2"/>
+<rect x="144.00" y="144" width="20.00" height="20" rx="3" fill="#216579"/>
+<rect x="168.00" y="0" width="20.00" height="20" rx="3" fill="#8FEED0"/>
+<rect x="168.00" y="48" width="20.00" height="20" rx="3" fill="#31898C"/>
+<rect x="168.00" y="96" width="20.00" height="20" rx="3" fill="#8FEED0"/>
+<rect x="168.00" y="168" width="20.00" height="20" rx="3" fill="#216579"/>
+<rect x="192.00" y="24" width="20.00" height="20" rx="3" fill="#8FEED0"/>
+<rect x="192.00" y="96" width="20.00" height="20" rx="3" fill="#216579"/>
+<rect x="192.00" y="120" width="20.00" height="20" rx="3" fill="#8FEED0"/>
+<rect x="216.00" y="96" width="20.00" height="20" rx="3" fill="#31898C"/>
+<rect x="216.00" y="120" width="20.00" height="20" rx="3" fill="#216579"/>
+<rect x="216.00" y="144" width="20.00" height="20" rx="3" fill="#8FEED0"/>
+<rect x="240.00" y="0" width="20.00" height="20" rx="3" fill="#54C7B2"/>
+<rect x="240.00" y="24" width="20.00" height="20" rx="3" fill="#31898C"/>
+<rect x="240.00" y="48" width="20.00" height="20" rx="3" fill="#216579"/>
+<rect x="240.00" y="72" width="20.00" height="20" rx="3" fill="#8FEED0"/>
+<rect x="240.00" y="96" width="20.00" height="20" rx="3" fill="#54C7B2"/>
+<rect x="240.00" y="120" width="20.00" height="20" rx="3" fill="#31898C"/>
+<rect x="240.00" y="144" width="20.00" height="20" rx="3" fill="#216579"/>
+<rect x="240.00" y="168" width="20.00" height="20" rx="3" fill="#8FEED0"/>
+<rect x="24.00" y="72" width="212.00" height="20" rx="3" fill="#65DAB6"/>
+<rect x="120.00" y="72" width="20.00" height="20" rx="2" fill="#0A2035"/>
+<path fill="none" stroke="#FFBD70" stroke-width="3" d="M124 76l12 12m0 -12l-12 12"/>
+</g>
+<path fill="none" stroke="#FFBD70" stroke-width="2" d="M854 183V294H881"/>
+<text x="891" y="300" font-size="18" fill="#FFCE93" font-weight="700" text-anchor="start" letter-spacing="0">Masked input</text>
+</svg>

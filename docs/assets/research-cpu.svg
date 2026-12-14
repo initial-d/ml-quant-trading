@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 330" width="1080" height="330" role="img" aria-label="Synthetic 20-row rolling mean, single-thread CPU medians in milliseconds" font-family="Arial, Helvetica, sans-serif">
+<title>Synthetic 20-row rolling mean, single-thread CPU medians in milliseconds</title>
+<rect width="1080" height="330" rx="18" fill="#FFFFFF"/>
+<text x="32" y="43" font-size="29" fill="#102941" font-weight="700" text-anchor="start" letter-spacing="0">Masked rolling mean</text>
+<text x="1046" y="42" font-size="20" fill="#456075" font-weight="400" text-anchor="end" letter-spacing="0">Apple M5   /   CPU   /   milliseconds</text>
+<rect x="32.00" y="68" width="16.00" height="16" rx="3" fill="#657E9D"/>
+<text x="56" y="83" font-size="19" fill="#456075" font-weight="400" text-anchor="start" letter-spacing="0">pandas</text>
+<rect x="167.00" y="68" width="16.00" height="16" rx="3" fill="#006D61"/>
+<text x="191" y="83" font-size="19" fill="#456075" font-weight="400" text-anchor="start" letter-spacing="0">PyTorch</text>
+<text x="1046" y="83" font-size="18" fill="#456075" font-weight="400" text-anchor="end" letter-spacing="0">Median of 10 calls per run   ·   lower is faster</text>
+<text x="32" y="137" font-size="21" fill="#102941" font-weight="700" text-anchor="start" letter-spacing="0">250 × 50</text>
+<rect x="202.00" y="109" width="610.00" height="14" rx="3" fill="#EDF4F6"/>
+<rect x="202.00" y="109" width="29.61" height="14" rx="3" fill="#657E9D"/>
+<path fill="none" stroke="#102941" stroke-width="2" d="M227.12 105v22"/>
+<text x="1045" y="122" font-size="19" fill="#102941" font-weight="700" text-anchor="end" letter-spacing="0">0.617   /   0.523</text>
+<rect x="202.00" y="134" width="610.00" height="14" rx="3" fill="#EDF4F6"/>
+<rect x="202.00" y="134" width="5.07" height="14" rx="3" fill="#006D61"/>
+<path fill="none" stroke="#102941" stroke-width="2" d="M206.43 130v22"/>
+<text x="1045" y="147" font-size="19" fill="#102941" font-weight="700" text-anchor="end" letter-spacing="0">0.106   /   0.092</text>
+<text x="32" y="204" font-size="21" fill="#102941" font-weight="700" text-anchor="start" letter-spacing="0">750 × 200</text>
+<rect x="202.00" y="176" width="610.00" height="14" rx="3" fill="#EDF4F6"/>
+<rect x="202.00" y="176" width="146.88" height="14" rx="3" fill="#657E9D"/>
+<path fill="none" stroke="#102941" stroke-width="2" d="M328.60 172v22"/>
+<text x="1045" y="189" font-size="19" fill="#102941" font-weight="700" text-anchor="end" letter-spacing="0">3.060   /   2.637</text>
+<rect x="202.00" y="201" width="610.00" height="14" rx="3" fill="#EDF4F6"/>
+<rect x="202.00" y="201" width="60.68" height="14" rx="3" fill="#006D61"/>
+<path fill="none" stroke="#102941" stroke-width="2" d="M250.54 197v22"/>
+<text x="1045" y="214" font-size="19" fill="#102941" font-weight="700" text-anchor="end" letter-spacing="0">1.264   /   1.011</text>
+<text x="32" y="271" font-size="21" fill="#102941" font-weight="700" text-anchor="start" letter-spacing="0">750 × 1,000</text>
+<rect x="202.00" y="243" width="610.00" height="14" rx="3" fill="#EDF4F6"/>
+<rect x="202.00" y="243" width="602.42" height="14" rx="3" fill="#657E9D"/>
+<path fill="none" stroke="#102941" stroke-width="2" d="M808.27 239v22"/>
+<text x="1045" y="256" font-size="19" fill="#102941" font-weight="700" text-anchor="end" letter-spacing="0">12.550   /   12.631</text>
+<rect x="202.00" y="268" width="610.00" height="14" rx="3" fill="#EDF4F6"/>
+<rect x="202.00" y="268" width="363.44" height="14" rx="3" fill="#006D61"/>
+<path fill="none" stroke="#102941" stroke-width="2" d="M572.96 264v22"/>
+<text x="1045" y="281" font-size="19" fill="#102941" font-weight="700" text-anchor="end" letter-spacing="0">7.572   /   7.728</text>
+<text x="32" y="310" font-size="16" fill="#456075" font-weight="400" text-anchor="start" letter-spacing="0">Dates × assets</text>
+<text x="202" y="310" font-size="16" fill="#456075" font-weight="400" text-anchor="start" letter-spacing="0">Bar = run 1     ·     Vertical tick = run 2</text>
+<text x="1045" y="310" font-size="16" fill="#456075" font-weight="400" text-anchor="end" letter-spacing="0">Run 1   /   Run 2</text>
+</svg>

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 318" width="1080" height="318" role="img" aria-label="Fixed 20-ETF public sample, annualized returns by trading cost" font-family="Arial, Helvetica, sans-serif">
+<title>Fixed 20-ETF public sample, annualized returns by trading cost</title>
+<rect width="1080" height="318" rx="18" fill="#FFFFFF"/>
+<text x="32" y="44" font-size="29" fill="#102941" font-weight="700" text-anchor="start" letter-spacing="0">What changes when costs rise?</text>
+<text x="1048" y="43" font-size="19" fill="#456075" font-weight="400" text-anchor="end" letter-spacing="0">20 ETFs   /   2021–2024   /   Linux run 1</text>
+<text x="32" y="91" font-size="19" fill="#456075" font-weight="700" text-anchor="start" letter-spacing="0">Annualized return</text>
+<text x="32" y="140" font-size="21" fill="#102941" font-weight="700" text-anchor="start" letter-spacing="0">Equal weight</text>
+<text x="32" y="194" font-size="21" fill="#102941" font-weight="700" text-anchor="start" letter-spacing="0">20-day momentum</text>
+<text x="32" y="248" font-size="21" fill="#102941" font-weight="700" text-anchor="start" letter-spacing="0">Alpha101 mean</text>
+<text x="366" y="91" font-size="20" fill="#456075" font-weight="700" text-anchor="middle" letter-spacing="0">0 bps</text>
+<rect x="275.00" y="108" width="182.00" height="46" rx="6" fill="#DDF4EB"/>
+<text x="366" y="139" font-size="23" fill="#006D61" font-weight="700" text-anchor="middle" letter-spacing="0">4.82%</text>
+<rect x="275.00" y="162" width="182.00" height="46" rx="6" fill="#DDF4EB"/>
+<text x="366" y="193" font-size="23" fill="#006D61" font-weight="700" text-anchor="middle" letter-spacing="0">3.12%</text>
+<rect x="275.00" y="216" width="182.00" height="46" rx="6" fill="#DDF4EB"/>
+<text x="366" y="247" font-size="23" fill="#006D61" font-weight="700" text-anchor="middle" letter-spacing="0">6.81%</text>
+<text x="562" y="91" font-size="20" fill="#456075" font-weight="700" text-anchor="middle" letter-spacing="0">7 bps</text>
+<rect x="471.00" y="108" width="182.00" height="46" rx="6" fill="#DDF4EB"/>
+<text x="562" y="139" font-size="23" fill="#006D61" font-weight="700" text-anchor="middle" letter-spacing="0">4.80%</text>
+<rect x="471.00" y="162" width="182.00" height="46" rx="6" fill="#FBE9DB"/>
+<text x="562" y="193" font-size="23" fill="#843315" font-weight="700" text-anchor="middle" letter-spacing="0">−3.58%</text>
+<rect x="471.00" y="216" width="182.00" height="46" rx="6" fill="#FBE9DB"/>
+<text x="562" y="247" font-size="23" fill="#843315" font-weight="700" text-anchor="middle" letter-spacing="0">−11.04%</text>
+<text x="758" y="91" font-size="20" fill="#456075" font-weight="700" text-anchor="middle" letter-spacing="0">15 bps</text>
+<rect x="667.00" y="108" width="182.00" height="46" rx="6" fill="#DDF4EB"/>
+<text x="758" y="139" font-size="23" fill="#006D61" font-weight="700" text-anchor="middle" letter-spacing="0">4.78%</text>
+<rect x="667.00" y="162" width="182.00" height="46" rx="6" fill="#F9D7C5"/>
+<text x="758" y="193" font-size="23" fill="#843315" font-weight="700" text-anchor="middle" letter-spacing="0">−10.71%</text>
+<rect x="667.00" y="216" width="182.00" height="46" rx="6" fill="#F9D7C5"/>
+<text x="758" y="247" font-size="23" fill="#843315" font-weight="700" text-anchor="middle" letter-spacing="0">−27.82%</text>
+<text x="954" y="91" font-size="20" fill="#456075" font-weight="700" text-anchor="middle" letter-spacing="0">30 bps</text>
+<rect x="863.00" y="108" width="182.00" height="46" rx="6" fill="#DDF4EB"/>
+<text x="954" y="139" font-size="23" fill="#006D61" font-weight="700" text-anchor="middle" letter-spacing="0">4.74%</text>
+<rect x="863.00" y="162" width="182.00" height="46" rx="6" fill="#F7C4AC"/>
+<text x="954" y="193" font-size="23" fill="#843315" font-weight="700" text-anchor="middle" letter-spacing="0">−22.71%</text>
+<rect x="863.00" y="216" width="182.00" height="46" rx="6" fill="#F7C4AC"/>
+<text x="954" y="247" font-size="23" fill="#843315" font-weight="700" text-anchor="middle" letter-spacing="0">−51.26%</text>
+<text x="32" y="295" font-size="18" fill="#456075" font-weight="400" text-anchor="start" letter-spacing="0">Fixed targets   /   7 bps = 5 bps fees + 2 bps slippage   /   No trained model or market impact</text>
+</svg>
