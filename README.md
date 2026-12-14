@@ -89,7 +89,7 @@ For local inputs, see [Panel](src/mlquant/data/panel.py).
 | Evidence | What to inspect |
 |---|---|
 | [Interactive lab](https://initial-d.github.io/ml-quant-trading/explorer.html) | Change one assumption at a time, with separate public and synthetic examples |
-| [20 ETF case study](docs/article_etf_costs.md) · [中文](docs/article_etf_costs.zh-CN.md) | Fixed public universe, three simple baselines, four cost levels, no trained model |
+| [20 ETF case study](docs/validation_yfinance_cross_market_5_20261206.md#follow-up-for-issue-22-20-etfs-2026-12-13) | Fixed public universe, three simple baselines, four cost levels, no trained model |
 | [Matched controls](docs/benchmarking.md#matched-controls) | Synthetic rolling means, masking order and a blocked sale |
 | [Benchmark board](docs/benchmark_board.md) | CPU and GPU measurements with machine-specific qualifications |
 | [Validation archive](docs/validation_dashboard.md) | Historical CSI 300 results that predate protocol corrections |

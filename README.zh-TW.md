@@ -17,7 +17,7 @@ Demo 使用合成資料；[公開資料驗證看板](docs/validation_dashboard.m
 看板中的 2026 年 7 月數字尚未依修正後的遮罩與訊號日期可用性規則重驗，
 不代表目前版本的驗證成績。
 
-[互動實驗](https://initial-d.github.io/ml-quant-trading/explorer.html) · [20 檔 ETF 成本案例](docs/article_etf_costs.zh-CN.md) · [合成資料對照](docs/benchmarking.md#matched-controls)
+[互動實驗](https://initial-d.github.io/ml-quant-trading/explorer.html) · [20 檔 ETF 成本案例](docs/validation_yfinance_cross_market_5_20261206.md#follow-up-for-issue-22-20-etfs-2026-12-13) · [合成資料對照](docs/benchmarking.md#matched-controls)
 
 這些是論文發表後的工程驗證，未重現論文的 A 股實證結果。升級到 0.5.0 後，請重新執行舊版公開資料驗證。
 
