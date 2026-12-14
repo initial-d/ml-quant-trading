@@ -12,34 +12,18 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md)
 
-**A PyTorch reference implementation of [Machine Learning Enhanced Multi-Factor Quantitative Trading](https://arxiv.org/abs/2507.07107) by Yimin Du.**
-Follow a signal from its first rolling window to a portfolio’s realized costs.
-Inspect which prices entered the factor, which dates trained the model and
-which trades the backtest assumed could fill.
+**Mask-first factor research and cross-sectional portfolio optimization in PyTorch.**
+
+In Chinese A-shares, dropping a limit-day signal can still leave the closing
+price in tomorrow’s rolling window. [Yimin Du’s paper](https://arxiv.org/abs/2507.07107)
+filters inputs before rolling. Trace **213 factors** from price observations
+through forecasts, portfolio weights and trading costs.
 
 [**Run in Colab**](https://colab.research.google.com/github/initial-d/ml-quant-trading/blob/main/notebooks/quickstart_colab.ipynb)
 · [**Try the interactive lab**](https://initial-d.github.io/ml-quant-trading/explorer.html)
 · [**Read the paper**](https://initial-d.github.io/ml-quant-trading/paper.html)
-· [**Cite this work**](CITATION.cff)
-
-## Research highlights
-
-The paper asks how Chinese A-share price limits affect cross-sectional signals.
-A limit-day close can remain inside a rolling mean, correlation or rank long
-after the day itself has been filtered out. The implementation makes that
-choice explicit at the start of the pipeline.
-
-| Method | What you can inspect |
-|---|---|
-| [Mask-first bias correction](docs/mask_contract.md) | Apply a price-limit policy **before** rolling. Keep observed prices, factor eligibility, labels and trade permissions separate. |
-| [213 tensor factors](docs/factor_handbook_en.md) | Compute 204 handcrafted features and 9 selected Alpha101 formulas on CPU or CUDA. Stream one factor at a time or keep the full tensor. |
-| [Sign-aware loss](src/mlquant/models/losses.py) | With the default γ = 0.1, Adjusted MSE gives opposite-sign predictions **11×** the weight of same-sign predictions at equal squared error. |
-| [GBM augmentation](src/mlquant/training/augment.py) | Generate synthetic return paths using estimated drift and volatility. Inspect the sampling assumptions directly. |
-| [Portfolio optimization](src/mlquant/portfolio/markowitz.py) | Turn predicted returns and covariance estimates into long-only weights. Vary risk aversion and inspect the [efficient frontier](src/mlquant/portfolio/frontier.py). |
-
-The paper’s empirical results depend on licensed A-share data. The open
-examples below exercise the methods on synthetic or public inputs.
-See [what can be reproduced](docs/reproducing_paper.md) and the [research card](docs/research_card.md).
+· [**Paper to code**](docs/reproducing_paper.md)
+· [**Cite**](CITATION.cff)
 
 ## Quick start
 
@@ -48,58 +32,98 @@ python -m pip install --upgrade mlquantx
 mlquant demo
 ```
 
-The demo runs on a CPU with **no market-data account or API key**. It builds a
-synthetic panel of 500 dates × 200 stocks, computes 213 features, trains a model
-and evaluates a portfolio on a chronological holdout.
+The CPU demo trains an MLP on a [synthetic panel](docs/research_card.md)
+of **500 dates × 200 stocks** and evaluates the final 200 dates. No API key
+is required. Inspect turnover and costs in `artifacts/small/summary.md`
+or use `artifacts/small/summary.json`. The demo excludes the paper’s
+licensed A-share panel.
 
-| Open this file | Look for |
-|---|---|
-| `artifacts/small/summary.md` | Backtest summary, turnover and costs |
-| `artifacts/small/summary.json` | Machine-readable metrics for comparing runs |
-
-**Upgrading from 0.4.1 or earlier?** Regenerate linked features, predictions
-and weights together. Re-run public validation because next-day availability
-could previously influence today's selection. See the [0.5.0 release](https://github.com/initial-d/ml-quant-trading/releases/tag/v0.5.0)
-and [signal-date protocol](docs/public_data_validation.md#signal-date-availability).
-
-## How the pipeline fits together
-
-![Observed prices feed masked factors, then models, portfolio construction and historical accounting. Labels enter training separately.](docs/assets/research-pipeline.svg)
-
-The [MLP and Transformer](src/mlquant/models/nets.py) can learn from
-cross-sections scored by regression, IC or RankIC losses. With
-[walk-forward refitting](docs/model_walk_forward.md), each model trains on
-earlier dates. A purge gap can separate training labels from validation dates.
-
-A **target weight** records what the optimizer wants to hold. The backtest
-decides what actually changes hands. If a sale is blocked, the constrained
-ledger keeps the position and cannot spend the missing proceeds.
-
-| Question | Where to look |
-|---|---|
-| Can I pay fees without borrowing cash? | [Self-financing accounting](docs/self_financing_backtest.md) |
-| What happens during a halt or at a price limit? | [Directional buy and sell constraints](docs/constrained_backtest.md) |
-| When is a small adjustment too expensive? | [Cost-aware rebalancing](docs/cost_aware_rebalance.md) |
-| What changes as the portfolio grows? | [Capacity, fill ratios and exposure](docs/capital_capacity.md) |
+**Upgrading from 0.4.1 or earlier?** Regenerate features, predictions and
+weights together. Re-run public validation after the
+[0.5.0 fix](https://github.com/initial-d/ml-quant-trading/releases/tag/v0.5.0)
+for [next-day availability](docs/public_data_validation.md#signal-date-availability).
 
 ## Why masking order matters
 
-Take four synthetic closes of **100, 100, 110 and 102**. Under a policy that
-excludes the third close, both methods hide day 3’s output. Only one method
-also removes 110 from the next three-day window.
+Take four synthetic closes **100, 100, 110, 102**. Day 3 hits the upper price limit.
+Hiding day 3’s output leaves day 4’s three-day mean at **104**. Excluding
+110 from the inputs gives **101**, the mean of 100 and 102.
 
-[![Four-day mask-first example, comparing rolling before and after exclusion](docs/assets/mask-first-preview.png)](https://initial-d.github.io/ml-quant-trading/mask-first-example.html)
+```math
+\bar{x}_{t,i}^{(w)} =
+\frac{\sum_{k=0}^{w-1} m_{t-k,i}\,x_{t-k,i}}
+     {\sum_{k=0}^{w-1} m_{t-k,i}}
+\qquad m_{t,i}\in\{0,1\}
+```
 
-[Run the four days in Colab](https://colab.research.google.com/github/initial-d/ml-quant-trading/blob/main/notebooks/mask_first_colab.ipynb)
+The mask $m_{t,i}$ selects eligible prices for asset $i$ over $w$ dates.
+[`ts_mean`](src/mlquant/features/tensor_factors.py) marks a window invalid
+during warm-up or when the denominator is zero. The same observed close
+can still price a holding or complete a historical return label.
+
+[![Day 4 rolling mean with the limit close included (104) or excluded (101)](docs/assets/mask-first-preview.png)](https://initial-d.github.io/ml-quant-trading/mask-first-example.html)
+
+[Run in Colab](https://colab.research.google.com/github/initial-d/ml-quant-trading/blob/main/notebooks/mask_first_colab.ipynb)
+· [Reproduce locally](scripts/reproduce_mask_first_example.py)
 · [Check the mask contract](docs/mask_contract.md)
-· [Explore costs and blocked sales](https://initial-d.github.io/ml-quant-trading/explorer.html)
 
-This rule governs factor inputs. The same observed close may still be a
-valid endpoint for a return label or a mark for an existing position.
+## From signals to holdings
+
+![Panel fields and masks have shape T × N. Factor inputs produce T × N × 213 features. Historical labels enter training only. Buy and sell permissions enter the constrained backtest separately from target weights.](docs/assets/research-pipeline.svg)
+
+### Which factors survive multiple testing?
+
+A [synthetic screening audit](docs/audits/factor-inference-20261118/README.md) tested
+mean daily Pearson IC and Spearman RankIC for each of 213 factors. Using
+Newey–West standard errors at lag 5, **19 of 426 tests** met the 5% threshold.
+**Zero** passed after [Benjamini–Yekutieli correction](docs/factor_inference.md)
+across all 426 tests.
+
+A [walk-forward check](docs/audits/factor-walk-forward-20261119/README.md)
+repeated selection on 200-row training windows with a one-row purge.
+No factor qualified in any of the six folds.
+
+### What information reaches the model?
+
+The demo uses an [MLP](src/mlquant/models/nets.py) with [Adjusted MSE](src/mlquant/models/losses.py).
+At $\gamma=0.1$, opposite-sign predictions carry **11×** the weight of
+same-sign predictions at equal squared error. The Python API also provides
+a Transformer that attends across factors and [GBM augmentation](src/mlquant/training/augment.py).
+
+[Walk-forward refitting](docs/model_walk_forward.md) trains a fresh MLP for
+each test window. With the default one-row gap, the last training label
+ends before the first test signal.
+
+### Can the portfolio reach its target?
+
+Equation 4 in the paper trades off forecast return and risk for a fully
+invested, long-only portfolio with a per-stock cap.
+
+```math
+\begin{aligned}
+\max_{w}\quad & \hat{\mu}_t^\top w - \alpha w^\top \hat{\Sigma}_t w \\
+\text{subject to}\quad & \mathbf{1}^\top w=1,\quad 0\le w_i\le w_{\max}
+\end{aligned}
+```
+
+The [Markowitz optimizer](src/mlquant/portfolio/markowitz.py) uses Ledoit–Wolf shrinkage
+by default. It factors the covariance matrix and reuses a warm-started CVXPY
+problem for each universe size. Vary risk aversion $\alpha$ to trace the
+[efficient frontier](src/mlquant/portfolio/frontier.py).
+
+| Accounting mode | What happens after a price move? |
+|---|---|
+| `target_difference` (demo) | Fees apply at entry and to changes in target weights. Constant targets incur no further fees. |
+| [`self_financing`](docs/self_financing_backtest.md) | Mark holdings, then fund trades and fees from portfolio value. Restoring 50/50 after drift can cost money. |
+| [`constrained`](docs/constrained_backtest.md) | Enforce separate buy and sell permissions. A blocked sale leaves the holding in place and yields no cash for replacement buys. |
+
+[Replay a blocked sale](docs/benchmarking.md#blocked-sale)
+· [Inspect partial fills and capacity](docs/capital_capacity.md)
+· [Compare cost-aware rebalancing](docs/cost_aware_rebalance.md)
 
 ## Work with the factor library
 
-Try three factors on a repeatable panel before connecting a data source.
+The CPU/CUDA engine supports 204 handcrafted factors and 9 Alpha101 formulas.
 
 ```python
 from mlquant.data import make_panel
@@ -114,8 +138,9 @@ print(features.shape, valid.shape)
 # torch.Size([250, 50, 3]) torch.Size([250, 50])
 ```
 
-Omit `names` to compute the full set. For per-factor masks and lower peak
-storage, use [`iter_legacy_factors`](docs/benchmarking.md#consume-one-factor-at-a-time).
+Omit `names` to stack all 213 features with a joint validity mask. For
+[daily IC screening](docs/benchmarking.md#daily-ic-screening), stream individual
+values and masks with [`iter_legacy_factors`](docs/benchmarking.md#consume-one-factor-at-a-time).
 
 <details>
 <summary><strong>Explore all 213 features by family</strong></summary>
@@ -186,8 +211,6 @@ and do not establish future returns or reproduce the paper’s A-share results.
 
 ## Extend or audit an experiment
 
-- **Screen factors.** Compute [daily IC and RankIC](docs/benchmarking.md#daily-ic-screening),
-  then estimate [Newey–West uncertainty and multiple-testing corrections](docs/factor_inference.md).
 - **Check reproducibility.** Compare [Qlib warm-up behavior](docs/benchmarking.md#qlib-warm-up),
   inspect [six pipeline invariants](docs/article_en_six_pipeline_invariants.md)
   or [audit a validation report](docs/public_data_validation.md#auditing-reports).
@@ -234,8 +257,7 @@ See [community contributions](docs/community.md) and [contributor guide](CONTRIB
 
 ## Citation
 
-If you write about A-share factor pipelines, cite the mask-first treatment of
-non-tradable limit-move observations and rolling-window contamination:
+Please cite the paper when using its mask-first approach to rolling factors.
 
 ```bibtex
 @article{du2025mlquant,
