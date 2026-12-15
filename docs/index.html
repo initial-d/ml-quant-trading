@@ -75,6 +75,8 @@
 
     html {
       scroll-behavior: smooth;
+      scroll-padding-top: 60px;
+      overflow-wrap: anywhere;
     }
 
     body {
@@ -150,7 +152,8 @@
     .hero-inner {
       position: relative;
       z-index: 1;
-      max-width: 860px;
+      width: min(1120px, 100%);
+      margin: 0 auto;
     }
 
     .eyebrow {
@@ -163,8 +166,9 @@
 
     h1 {
       margin: 0;
-      font-size: clamp(3rem, 10vw, 6.4rem);
-      line-height: 0.92;
+      font-size: clamp(3rem, 6.4vw, 5.6rem);
+      line-height: 1.03;
+      text-wrap: balance;
       letter-spacing: -0.045em;
     }
 
@@ -212,7 +216,7 @@
     main {
       position: relative;
       z-index: 2;
-      margin-top: -24px;
+      margin-top: 0;
     }
 
     .section {
@@ -224,28 +228,6 @@
       margin: 0 auto;
     }
 
-    .notice {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) auto;
-      gap: 18px;
-      align-items: center;
-      padding: 18px 20px;
-      border: 1px solid rgba(157, 47, 54, 0.34);
-      border-left: 5px solid var(--red);
-      border-radius: 8px;
-      background: #fff;
-    }
-
-    .notice strong {
-      display: block;
-      margin-bottom: 4px;
-    }
-
-    .notice p {
-      margin: 0;
-      color: var(--muted);
-    }
-
     h2 {
       margin: 0 0 18px;
       font-size: 2.35rem;
@@ -253,43 +235,27 @@
       letter-spacing: 0;
     }
 
-    .intro-grid {
+    .pipeline {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin: 24px 0;
+    }
+
+    .method-grid {
       display: grid;
-      grid-template-columns: 1.05fr 0.95fr;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 28px;
-      align-items: start;
+    }
+
+    .method-grid h3 {
+      margin: 0 0 8px;
     }
 
     .text-block p {
       margin: 0 0 16px;
       color: var(--muted);
       font-size: 1.02rem;
-    }
-
-    .metric-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .metric {
-      min-height: 116px;
-      padding: 18px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: var(--panel);
-    }
-
-    .metric b {
-      display: block;
-      margin-bottom: 6px;
-      font-size: 1.5rem;
-      line-height: 1;
-    }
-
-    .metric span {
-      color: var(--muted);
-      font-size: 0.95rem;
     }
 
     .arena-board {
@@ -611,7 +577,7 @@
       }
 
       h1 {
-        font-size: clamp(2rem, 9.4vw, 3.35rem);
+        font-size: clamp(2rem, 9vw, 3.6rem);
       }
 
       h2 {
@@ -622,15 +588,15 @@
         font-size: 1.04rem;
       }
 
-      .intro-grid,
+      .method-grid,
       .split,
       .cards,
       .steps {
         grid-template-columns: 1fr;
       }
 
-      .metric-grid {
-        grid-template-columns: 1fr;
+      .pipeline {
+        margin: 16px 0;
       }
 
       .arena-head,
@@ -647,10 +613,6 @@
       .score:last-child {
         border-bottom: 0;
       }
-
-      .notice {
-        grid-template-columns: 1fr;
-      }
     }
   </style>
 </head>
@@ -658,9 +620,9 @@
   <header class="topbar">
     <div class="brand">ml-quant-trading</div>
     <nav class="nav" aria-label="Primary">
-      <a href="#arena">Arena</a>
+      <a href="#method">Method</a>
       <a href="#validation">Validation</a>
-      <a href="#cite">Cite</a>
+      <a href="#cite">Paper</a>
       <a href="#start">Start</a>
       <a href="#contribute">Contribute</a>
       <a href="https://github.com/initial-d/ml-quant-trading">GitHub</a>
@@ -669,36 +631,135 @@
 
   <section class="hero">
     <div class="hero-inner">
-      <p class="eyebrow">Reproducible multi-factor research in PyTorch</p>
-      <h1>From masked panels to cost-aware portfolios.</h1>
+      <p class="eyebrow">Equity research in PyTorch</p>
+      <h1>From 213 factors to a cost-aware portfolio</h1>
       <p class="lede">
-        An auditable research baseline with 213 mask-aware factors, machine-learning
-        baselines, portfolio optimization, and documented public-data validation.
-        Run the pipeline, inspect every assumption, and reproduce the evidence.
+        Mask price-limit observations before computing rolling factors.
+        Train an MLP to forecast returns, build a Markowitz portfolio, and
+        test how trading costs and blocked orders affect the backtest.
       </p>
       <div class="actions">
-        <a class="button" href="#start">Run the research baseline →</a>
-        <a class="button secondary" href="https://github.com/initial-d/ml-quant-trading">View on GitHub</a>
-        <a class="button secondary" href="https://pypi.org/project/mlquantx/">Install mlquantx</a>
+        <a class="button" href="#start">Run the pipeline →</a>
         <a class="button secondary" href="paper.html">Read the paper</a>
-        <a class="button secondary" href="explorer.html?mask=0#window">Inspect a mask check</a>
-        <a class="button secondary" href="https://colab.research.google.com/github/initial-d/ml-quant-trading/blob/main/notebooks/quickstart_colab.ipynb">Run in Colab</a>
+        <a class="button secondary" href="https://github.com/initial-d/ml-quant-trading">View on GitHub</a>
       </div>
     </div>
   </section>
 
   <main>
-    <section class="section">
-      <div class="section-inner notice">
-        <div>
-          <strong>Research and educational use only.</strong>
+    <section id="method" class="section">
+      <div class="section-inner text-block">
+        <h2>What information can the model use?</h2>
+        <p>
+          A closing price can still determine the value of a holding even when a factor excludes it. The pipeline tracks signal eligibility,
+          training labels and trade permissions separately.
+        </p>
+        <a href="assets/research-pipeline.svg">
+          <img class="pipeline" src="assets/research-pipeline.svg" width="1080" height="406"
+               alt="A dates-by-assets panel feeds 213 factors, forecasts, portfolio targets and a ledger. Future returns enter training only. Buy and sell permissions enter the constrained backtest.">
+        </a>
+        <div class="method-grid">
+          <div>
+            <h3><a href="factor_handbook_en.html">Factor computation</a></h3>
+            <p>Compute 204 handcrafted factors and nine Alpha101 formulas on CPU or CUDA. Each rolling window counts only eligible observations.</p>
+          </div>
+          <div>
+            <h3><a href="model_walk_forward.html">Walk-forward training</a></h3>
+            <p>Refit the model for each test window. A gap keeps the final training label strictly before the first test signal.</p>
+          </div>
+          <div>
+            <h3><a href="constrained_backtest.html">Portfolio accounting</a></h3>
+            <p>Set long-only targets with position caps. Track cash and holdings as fees, partial fills and blocked sales change actual weights.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="cite" class="section band">
+      <div class="section-inner split">
+        <div class="text-block">
+          <h2>From paper to code</h2>
           <p>
-            This project is not investment advice and is not production-ready.
-            Backtests depend on data quality, transaction costs, slippage, and
-            assumptions that differ from live markets.
+            The paper studies how price-limit observations propagate through
+            rolling factors in Chinese A-shares. Follow the implementation from
+            the input mask to the loss function and portfolio optimizer.
+          </p>
+          <p>
+            The CPU demo uses synthetic data. Reproducing the paper’s empirical
+            results requires its licensed A-share panel and retraining the models.
           </p>
         </div>
-        <a href="https://github.com/initial-d/ml-quant-trading/blob/main/docs/reality_check.md">Read the reality check</a>
+        <ul class="link-list">
+          <li><a href="paper.html"><strong>Paper</strong><span>summary, PDF and code</span></a></li>
+          <li><a href="paper.zh-CN.html" lang="zh-CN"><strong>中文论文页</strong><span>研究问题、复核入口与数据边界</span></a></li>
+          <li><a href="reproducing_paper.html"><strong>Reproduction guide</strong><span>paper sections and code</span></a></li>
+          <li><a href="explorer.html?mask=0#window"><strong>Interactive example</strong><span>inspect the rolling window</span></a></li>
+          <li><a href="mask-first-example.zh-CN.html" lang="zh-CN"><strong>中文算例</strong><span>四天数据解释先屏蔽、再计算</span></a></li>
+          <li><a href="https://arxiv.org/abs/2507.07107"><strong>arXiv Paper</strong><span>canonical paper</span></a></li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="validation" class="section band">
+      <div class="section-inner">
+        <h2>Public data and reproducibility checks</h2>
+        <p>These tests check software behavior and data quality. They provide no evidence of live profitability. <a href="reality_check.html">Read the limitations</a>.</p>
+        <div class="cards">
+          <article class="card">
+            <span class="tag">Synthetic</span>
+            <h3>Cross-platform pipeline test</h3>
+            <p>
+              Deterministic GBM panels exercise the CLI, report generation,
+              cost grids, bootstrap paths, and Windows CPU reproducibility.
+            </p>
+          </article>
+          <article class="card">
+            <span class="tag blue">Baostock</span>
+            <h3>A-share public-data route</h3>
+            <p>
+              A China-market data path helps contributors validate the pipeline
+              without depending on Yahoo Finance access.
+            </p>
+          </article>
+          <article class="card">
+            <span class="tag amber">yfinance</span>
+            <h3><a href="explorer.html#costs">Cost sensitivity across 20 ETFs</a></h3>
+            <p>
+              Compare the same target weights at four cost levels. The fixed
+              universe and differences between downloads limit what this
+              experiment can tell us about future returns.
+            </p>
+          </article>
+        </div>
+        <div class="actions">
+          <a class="button" href="validation_dashboard.html">Validation status</a>
+          <a class="button secondary" href="#arena">Historical reports</a>
+          <a class="button secondary" href="https://github.com/initial-d/ml-quant-trading/blob/main/docs/public_data_validation.md">Public-data validation guide</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="start" class="section">
+      <div class="section-inner split">
+        <div>
+          <h2>Run the synthetic pipeline</h2>
+          <p class="lede" style="color: var(--muted); margin-top: 0;">
+            Run on a CPU with 500 dates and 200 synthetic stocks. The last
+            200 dates are reserved for evaluation. Inspect turnover and costs
+            in <code>artifacts/small/summary.md</code>.
+          </p>
+          <div class="actions">
+            <a class="button secondary" href="https://colab.research.google.com/github/initial-d/ml-quant-trading/blob/main/notebooks/quickstart_colab.ipynb">Run in Colab</a>
+            <a class="button secondary" href="https://pypi.org/project/mlquantx/">View on PyPI</a>
+          </div>
+        </div>
+        <pre><code>python -m pip install mlquantx
+mlquant demo
+
+# Customize the research pipeline
+git clone https://github.com/initial-d/ml-quant-trading.git
+cd ml-quant-trading
+python -m pip install -e '.[dev]'</code></pre>
       </div>
     </section>
 
@@ -804,125 +865,6 @@
       </div>
     </section>
 
-    <section class="section">
-      <div class="section-inner intro-grid">
-        <div class="text-block">
-          <h2>A runnable baseline for factor research.</h2>
-          <p>
-            The repository packages the full research loop into one forkable
-            codebase: data panels, tensor factor computation, neutralization,
-            bias correction, ML models, portfolio construction, backtesting,
-            reproducibility notes, and contributor benchmark lanes.
-          </p>
-          <p>
-            The goal is not to claim deployable alpha. It is to make the
-            assumptions visible, run the pipeline end to end, and invite
-            public validation across machines, data sources, and markets.
-          </p>
-        </div>
-        <div class="metric-grid" aria-label="Project highlights">
-          <div class="metric">
-            <b>213</b>
-            <span>factor dimensions across Alpha101-style and legacy families</span>
-          </div>
-          <div class="metric">
-            <b>4</b>
-            <span>data routes: synthetic, yfinance, Baostock, and AkShare</span>
-          </div>
-          <div class="metric">
-            <b>v0.5.0</b>
-            <span>latest documented package release; see PyPI for current version</span>
-          </div>
-          <div class="metric">
-            <b>MIT</b>
-            <span>open-source license with citation metadata</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="cite" class="section band">
-      <div class="section-inner split">
-        <div class="text-block">
-          <h2>Citation anchor</h2>
-          <p>
-            The most specific paper contribution is mask-first factor
-            computation: non-tradable limit-move prices should be masked before
-            rolling-window factors so they do not contaminate downstream
-            signals before portfolio filtering.
-          </p>
-          <p>
-            Cite the paper for data-hygiene and reproducibility claims, not as
-            evidence of live trading profitability.
-          </p>
-        </div>
-        <ul class="link-list">
-          <li><a href="paper.html"><strong>Paper</strong><span>summary, PDF and code</span></a></li>
-          <li><a href="paper.zh-CN.html" lang="zh-CN"><strong>中文论文页</strong><span>研究问题、复核入口与数据边界</span></a></li>
-          <li><a href="mask-first-example.html"><strong>Mask-first example</strong><span>four-day worked calculation</span></a></li>
-          <li><a href="https://colab.research.google.com/github/initial-d/ml-quant-trading/blob/main/notebooks/mask_first_colab.ipynb"><strong>Run the example</strong><span>check the arithmetic in Colab</span></a></li>
-          <li><a href="mask-first-example.zh-CN.html" lang="zh-CN"><strong>中文算例</strong><span>四天数据解释先屏蔽、再计算</span></a></li>
-          <li><a href="https://arxiv.org/abs/2507.07107"><strong>arXiv Paper</strong><span>canonical paper</span></a></li>
-        </ul>
-      </div>
-    </section>
-
-    <section id="validation" class="section band">
-      <div class="section-inner">
-        <h2>Validation surface</h2>
-        <div class="cards">
-          <article class="card">
-            <span class="tag">Synthetic</span>
-            <h3>Cross-platform plumbing check</h3>
-            <p>
-              Deterministic GBM panels exercise the CLI, report generation,
-              cost grids, bootstrap paths, and Windows CPU reproducibility.
-            </p>
-          </article>
-          <article class="card">
-            <span class="tag blue">Baostock</span>
-            <h3>A-share public-data route</h3>
-            <p>
-              A China-market data path helps contributors validate the pipeline
-              without depending on Yahoo Finance access.
-            </p>
-          </article>
-          <article class="card">
-            <span class="tag amber">yfinance</span>
-            <h3>Failure modes documented</h3>
-            <p>
-              HTTP 429 rate limits can surface as several Python errors, so the
-              docs include a smoke-test workflow before larger ETF runs.
-            </p>
-          </article>
-        </div>
-        <div class="actions">
-          <a class="button" href="validation_dashboard.html">Current validation status</a>
-          <a class="button secondary" href="https://github.com/initial-d/ml-quant-trading/blob/main/docs/public_data_validation.md">Public-data validation guide</a>
-        </div>
-      </div>
-    </section>
-
-    <section id="start" class="section">
-      <div class="section-inner split">
-        <div>
-          <h2>Run the small pipeline.</h2>
-          <p class="lede" style="color: var(--muted); margin-top: 0;">
-            The synthetic smoke test is designed for ordinary laptops and CI
-            runners. It checks that the pipeline completes, not that a metric
-            matches exactly across every BLAS, solver, and PyTorch build.
-          </p>
-        </div>
-        <pre><code>python -m pip install mlquantx
-mlquant demo
-
-# Customize the research pipeline
-git clone https://github.com/initial-d/ml-quant-trading.git
-cd ml-quant-trading
-python -m pip install -e '.[dev]'</code></pre>
-      </div>
-    </section>
-
     <section id="contribute" class="section band">
       <div class="section-inner">
         <h2>Useful first contributions</h2>
@@ -972,7 +914,7 @@ python -m pip install -e '.[dev]'</code></pre>
 
   <footer>
     <div class="section-inner">
-      <span>ml-quant-trading by Yimin Du</span>
+      <span>ml-quant-trading by Yimin Du · <a href="reality_check.html">Research and education only</a> · No investment advice</span>
       <span><a href="https://github.com/initial-d/ml-quant-trading/blob/main/LICENSE">MIT License</a></span>
     </div>
   </footer>
