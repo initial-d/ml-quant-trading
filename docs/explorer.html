@@ -3,6 +3,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What changes a backtest? · MLQuant</title>
+<meta name="description" content="Try three backtest checks in your browser. Compare rolling means of 104 and 101, vary trading costs on 20 ETFs, and block a sale in a synthetic portfolio.">
+<link rel="canonical" href="https://initial-d.github.io/ml-quant-trading/explorer.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="What changes a backtest? Three interactive checks">
+<meta property="og:description" content="Explore a four-day rolling window, trading costs on 20 ETFs and a blocked sale. Inspect the code and data behind each example.">
+<meta property="og:image" content="https://initial-d.github.io/ml-quant-trading/assets/mask-first-preview.png">
+<meta property="og:image:alt" content="A synthetic three-day rolling mean gives 104 or 101 depending on when the mask is applied.">
+<meta name="twitter:card" content="summary_large_image">
 <style>
 *{box-sizing:border-box}body{margin:auto;padding:26px 5vw 48px;max-width:1070px;color:#132c39;background:#f4f6f4;font:16px/1.55 system-ui,sans-serif}
 nav,section header,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -19,13 +27,23 @@ button[aria-pressed=true]{color:white;background:#134956;border-color:#134956}bu
 .bar,.zero{position:absolute;height:100%}.bar{background:#007765;border-radius:3px}.neg{background:#b54b29}.zero{border-left:1px solid #38545d}
 strong{text-align:right}aside{background:#edf6f3;border-left:3px solid #007765;padding:14px 16px;margin:24px 0 16px}
 footer,.note{font-size:14px;color:#475f68}label{display:inline-block;padding:8px 0}input{accent-color:#00675b;width:18px;height:18px;vertical-align:middle}
+section{scroll-margin-top:14px}
+.links{display:flex;align-items:center;flex-wrap:wrap;gap:12px 20px;margin-top:18px;font-size:14px}
+.share{margin-left:auto;font-size:14px}
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:18px 0 8px;text-align:center}
+.days div{background:#edf6f3;border-radius:8px;padding:10px 0;font-size:13px;color:#00675b}
+.days b{display:block;font:600 24px/1.4 ui-monospace,monospace}
+.days div:first-child{background:#f2f4f5;color:#56676e}
+#third{background:#fff1e8;color:#963b1e}
+#third.excluded b{text-decoration:line-through}
+#mean{font-variant-numeric:tabular-nums;font-weight:600;margin-top:8px}
 @media(max-width:600px){.row{grid-template-columns:1fr auto;gap:4px}.track{grid-row:2;grid-column:1/3}button{padding:10px 8px}nav{font-size:14px}}
 </style>
 <nav><a href="./">MLQUANT / LAB</a><a href="paper.html">Paper ↗</a><a href="https://github.com/initial-d/ml-quant-trading">GitHub ↗</a></nav>
 <main>
 <h1>What changes a backtest?</h1>
 <p>Change one assumption at a time. These checks extend the research code. The paper’s A-share models and proprietary data are outside this experiment.</p>
-<section>
+<section id="costs">
 <header><small>01 / Public data · 20 ETFs</small><small>2021–2024 · Linux run 1</small></header>
 <h2>How much does turnover cost?</h2>
 <p>Choose one of four recorded costs per unit of absolute target change. The portfolio targets stay fixed. The 7 bps case combines 5 bps of fees with 2 bps of slippage.</p>
@@ -34,23 +52,43 @@ footer,.note{font-size:14px;color:#475f68}label{display:inline-block;padding:8px
 <div id="plot" aria-live="polite"></div>
 <aside id="readout"></aside>
 <p class="note">Fixed universe, 1,005 dates. Drawdown is a loss magnitude. Turnover is half the absolute target change, averaged after entry. No impact or tax model. Refetches differed across runs. No investment inference.</p>
-<a href="audits/etf20-20261213/cost_sensitivity.csv" download>Download 12 observations</a> · <a href="validation_yfinance_cross_market_5_20261206.html">Protocol &amp; limitations</a> · <a href="https://colab.research.google.com/github/initial-d/ml-quant-trading/blob/main/notebooks/etf_costs.ipynb">Check in Colab</a>
+<div class="links">
+<a href="audits/etf20-20261213/cost_sensitivity.csv" download>Download 12 observations</a>
+<a href="validation_yfinance_cross_market_5_20261206.html">Protocol &amp; limitations</a>
+<a href="https://colab.research.google.com/github/initial-d/ml-quant-trading/blob/main/notebooks/etf_costs.ipynb">Check in Colab</a>
+<button class="share" aria-label="Copy link to these cost settings">Copy link</button>
+</div>
 </section>
-<section>
-<small>02 / Synthetic arithmetic · three-day window</small>
-<h2>Does an excluded close stay in the window?</h2>
-<p>Closes are 100, 100, 110 and 102. Day 3 hits the assumed upper band. Both policies hide its factor output.</p>
-<label><input type="checkbox" checked id="mask"> Exclude day 3 before computing the mean</label>
+<section id="window">
+<header><small>02 / Synthetic arithmetic</small><a lang="zh-CN" href="mask-first-example.zh-CN.html">中文算例 ↗</a></header>
+<h2>Which prices count on day 4?</h2>
+<p>Day 3 hits an assumed price limit. We hide that day’s factor output. Does its close still enter the three-day mean on day 4?</p>
+<div class="days">
+  <div>Day 1<b>100</b>Outside</div>
+  <div>Day 2<b>100</b>Used</div>
+  <div id="third">Day 3<b>110</b><span id="policy"></span></div>
+  <div>Day 4<b>102</b>Used</div>
+</div>
+<label><input type="checkbox" checked id="mask"> Exclude day 3 from the inputs</label>
 <aside id="mean" aria-live="polite"></aside>
-<a href="mask-first-example.html">Inspect the four-day calculation</a>
+<p class="note">The window always covers days 2–4. Only the included prices count toward the divisor. This rule applies to factor inputs, not to the valuation of a holding.</p>
+<div class="links">
+<a href="mask-first-example.html">See the calculation</a>
+<a href="https://github.com/initial-d/ml-quant-trading/blob/main/scripts/reproduce_mask_first_example.py">Check the PyTorch code</a>
+<a href="https://github.com/initial-d/ml-quant-trading">Star on GitHub ↗</a>
+<button class="share" aria-label="Copy link to this rolling window">Copy link</button>
+</div>
 </section>
-<section>
+<section id="sale">
 <small>03 / Synthetic accounting · zero fees</small>
 <h2>Can a blocked sale fund a purchase?</h2>
 <p>Start with $1 in A. At unchanged prices, request a switch to B. The next day A loses 10% and B gains 10%.</p>
 <label><input type="checkbox" checked id="lock"> Block the sale of A on the switch date</label>
 <aside id="wealth" aria-live="polite"></aside>
+<div class="links">
 <a href="constrained_backtest.html">Inspect the accounting rules</a>
+<button class="share" aria-label="Copy link to this sale example">Copy link</button>
+</div>
 </section>
 </main>
 <footer>Research diagnostics only · No orders, live prices or simulated market forecasts.</footer>
@@ -155,8 +193,16 @@ const rows = [
 ];
 const byId = id => document.getElementById(id);
 const names = {equal_weight:"Equal weight",momentum_20:"20-day momentum",alpha101_mean:"Alpha101 mean"};
-let rate = 7;
-for(const value of [0,7,15,30]){
+const params = new URLSearchParams(location.search);
+const rates = [0,7,15,30];
+let rate = rates.find(value => String(value) === params.get("bps")) ?? 7;
+const metricSelect = byId("metric");
+if (Array.from(metricSelect.options).some(option => option.value === params.get("metric"))) {
+  metricSelect.value = params.get("metric");
+}
+byId("mask").checked = params.get("mask") !== "0";
+byId("lock").checked = params.get("lock") !== "0";
+for(const value of rates){
   const button=document.createElement("button");
   button.textContent=value+" bps";
   button.onclick=()=>{rate=value; draw()};
@@ -183,8 +229,30 @@ function draw(){
   byId("readout").textContent=caption;
 }
 function examples(){
+  byId("third").classList.toggle("excluded", byId("mask").checked);
+  byId("policy").textContent = byId("mask").checked ? "Excluded" : "Used";
   byId("mean").textContent=byId("mask").checked?"Day 4 mean = (100 + 102) / 2 = 101.":"Day 4 mean = (100 + 110 + 102) / 3 = 104.";
   byId("wealth").textContent=byId("lock").checked?"Still holding A. No cash for B. Final wealth = $0.90.":"Fully switched to B. Final wealth = $1.10.";
+}
+for (const button of document.querySelectorAll(".share")) {
+  button.onclick = async () => {
+    const section = button.closest("section").id;
+    const settings = {
+      costs: {bps: rate, metric: metricSelect.value},
+      window: {mask: Number(byId("mask").checked)},
+      sale: {lock: Number(byId("lock").checked)}
+    };
+    const url = new URL(location.pathname, location.href);
+    url.search = new URLSearchParams(settings[section]);
+    url.hash = section;
+    try {
+      await navigator.clipboard.writeText(url.href);
+      button.textContent = "Copied!";
+      setTimeout(() => { button.textContent = "Copy link"; }, 1800);
+    } catch {
+      window.prompt("Copy this link", url.href);
+    }
+  };
 }
 byId("metric").onchange=draw;
 byId("lock").onchange=byId("mask").onchange=examples;
