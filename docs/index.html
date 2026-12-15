@@ -126,15 +126,14 @@
     }
 
     .hero {
-      min-height: 72vh;
+      min-height: clamp(460px, 67vh, 700px);
       display: grid;
       align-items: end;
       position: relative;
       padding: 112px clamp(18px, 5vw, 72px) 58px;
       color: #fff;
       background:
-        linear-gradient(90deg, rgba(10, 14, 16, 0.84), rgba(10, 14, 16, 0.48), rgba(10, 14, 16, 0.18)),
-        url("assets/readme-preview.png") center / cover no-repeat;
+        radial-gradient(ellipse at 88% 16%, #105452, transparent 64%), #0b222c;
     }
 
     .hero::after {
@@ -142,7 +141,10 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-      background: linear-gradient(180deg, transparent 58%, rgba(248, 250, 249, 0.94) 100%);
+      background-image: linear-gradient(#b4f6e412 1px, transparent 1px),
+                        linear-gradient(90deg, #b4f6e412 1px, transparent 1px);
+      background-size: 48px 48px;
+      mask-image: linear-gradient(225deg, black, transparent 74%);
     }
 
     .hero-inner {
@@ -153,7 +155,7 @@
 
     .eyebrow {
       margin: 0 0 14px;
-      color: rgba(255, 255, 255, 0.78);
+      color: #95e6cf;
       font-size: 0.86rem;
       font-weight: 720;
       text-transform: uppercase;
@@ -161,9 +163,9 @@
 
     h1 {
       margin: 0;
-      font-size: 6.4rem;
+      font-size: clamp(3rem, 10vw, 6.4rem);
       line-height: 0.92;
-      letter-spacing: 0;
+      letter-spacing: -0.045em;
     }
 
     .lede {
@@ -202,7 +204,7 @@
     }
 
     .hero .button.secondary {
-      background: rgba(255, 255, 255, 0.11);
+      background: rgba(10, 24, 30, 0.64);
       color: #fff;
       border-color: rgba(255, 255, 255, 0.32);
     }
@@ -604,12 +606,12 @@
       }
 
       .hero {
-        min-height: 76vh;
+        min-height: auto;
         padding-top: 98px;
       }
 
       h1 {
-        font-size: 3.35rem;
+        font-size: clamp(2rem, 9.4vw, 3.35rem);
       }
 
       h2 {
@@ -667,18 +669,17 @@
 
   <section class="hero">
     <div class="hero-inner">
-      <p class="eyebrow">Multi-factor research with bias correction</p>
+      <p class="eyebrow">PyTorch research · 213 factors</p>
       <h1>ml-quant-trading</h1>
       <p class="lede">
-        Compare factor, model, data-source, and transaction-cost assumptions
-        through reproducible PyTorch research workflows. No black-box signal
-        claims, just public validation reports and inspectable backtests.
+        Why does a price you excluded yesterday still affect today’s moving average?
+        Try it in your browser, then explore trading costs and blocked sales.
       </p>
       <div class="actions">
-        <a class="button" href="https://github.com/initial-d/ml-quant-trading">View repository</a>
+        <a class="button" href="explorer.html?mask=0#window">Try the four-day example →</a>
+        <a class="button secondary" href="https://github.com/initial-d/ml-quant-trading">View on GitHub</a>
         <a class="button secondary" href="https://pypi.org/project/mlquantx/">Install mlquantx</a>
         <a class="button secondary" href="paper.html">Read the paper</a>
-        <a class="button secondary" href="explorer.html">Explore three assumptions</a>
         <a class="button secondary" href="https://colab.research.google.com/github/initial-d/ml-quant-trading/blob/main/notebooks/quickstart_colab.ipynb">Run in Colab</a>
       </div>
     </div>
