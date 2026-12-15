@@ -67,12 +67,7 @@ def test_constant_targets_still_trade_after_relative_price_changes():
 
 
 def test_three_date_fifty_fifty_drift_cost_counterexample():
-    # Hand calculation, initial equity 1, one-way cost 100 bps, targets 50/50 on every date.
-    # Entry: NAV 1/1.01, buys 0.5/1.01 of each asset, fee 0.01/1.01.
-    # Date 1: asset 1 returns +20%, so marked holdings are [0.6, 0.5]/1.01 (NAV 1.1/1.01).
-    #   Post-trade NAV a = 0.99 * 1.1/1.01 + 0.02 * 0.5/1.01 = 1.099/1.01.
-    #   Sell 0.0505/1.01 of asset 1, buy 0.0495/1.01 of asset 2, fee = 0.001/1.01.
-    # Date 2: targets are unchanged and returns are zero, so the target difference is zero and no trades occur.
+    # Unit equity, constant 50/50 targets, 100 bps per unit traded.
     weights = np.full((3, 2), .5)
     returns = np.array([[0., 0.], [.2, 0.], [0., 0.]])
     result = run_self_financing_backtest(weights, returns, costs_bps=100)
@@ -83,7 +78,15 @@ def test_three_date_fifty_fifty_drift_cost_counterexample():
                                rtol=1e-12, atol=1e-15)
     np.testing.assert_allclose(result.cash_equity, [0, 0, 0], atol=1e-15)
     assert result.portfolio_returns[1] == pytest.approx(.099, rel=1e-12)
-    assert run_backtest(weights, returns, costs_bps=100).metrics["turnover"] == 0
+
+    # Target differences charge entry but miss the date 1 rebalance.
+    approximate = run_backtest(weights, returns, costs_bps=100)
+    assert approximate.metrics["turnover"] == 0
+    np.testing.assert_allclose(
+        approximate.gross_returns - approximate.portfolio_returns,
+        [.01, 0, 0], rtol=1e-12, atol=1e-15,
+    )
+    assert approximate.portfolio_returns[1] == pytest.approx(.10, rel=1e-12)
 
 
 def test_partial_investment_preserves_cash_and_sells_drifted_gain():
