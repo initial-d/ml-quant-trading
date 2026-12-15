@@ -46,6 +46,29 @@ to `1e-6` are normalized on a copy to accommodate float32 portfolio rounding and
 are recorded. Larger overruns and negative targets fail. An asset with a
 recorded −100% return cannot be bought again; a zero-NAV account is absorbing.
 
+## Three dates with a constant 50/50 target
+
+Start with one unit of cash and charge 100 bps (1%) per unit bought or sold.
+In this synthetic example only asset A moves, gaining 20% on date 1.
+
+| Date | Target differences (`run_backtest`) | Self-financing ledger (`run_self_financing_backtest`) |
+|---|---|---|
+| 0 · Entry | The target moves from cash to 50/50. The fee is `0.01`. | Buy `0.5/1.01` of each asset and pay `0.01/1.01` in fees. |
+| 1 · Drift | Both targets stay at 50%, so the fee is zero and the net return is 10%. | Sell `0.0505/1.01` of A, buy `0.0495/1.01` of B and pay `0.001/1.01`. The net return is 9.9%. |
+| 2 · Flat | No target changes or fees. | Holdings already match the target. No trades or fees. |
+
+On date 1 the marked holdings are `[0.6, 0.5]/1.01`. Equalizing them requires
+a sale and a purchase totaling `(0.6 - 0.5)/1.01`. Their fee leaves
+`(1.1 - 0.001)/1.01` in the portfolio. The sale pays for the purchase and
+the fee exactly. Cash remains zero.
+
+The target-based turnover metric excludes entry, so it reports zero even
+though the first row incurred a fee. Run the comparison from the repository root.
+
+```bash
+python -m pytest tests/test_self_financing.py::test_three_date_fifty_fifty_drift_cost_counterexample
+```
+
 ## Inspect the ledger
 
 The CLI saves the complete `SelfFinancingResult` in `backtest.pkl`, including
