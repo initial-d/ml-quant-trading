@@ -16,3 +16,13 @@ from __future__ import annotations
 
 __version__ = "0.5.0"
 __all__ = ["__version__"]
+
+
+def __getattr__(name):
+    if name in {"read_csv", "factors", "evaluate", "factor_names"}:
+        from . import research
+        return getattr(research, name)
+    raise AttributeError(name)
+
+
+__all__ += ["read_csv", "factors", "evaluate", "factor_names"]

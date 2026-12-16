@@ -235,6 +235,11 @@ def ewma(x: Tensor, mask: Tensor, alpha: float, *, scan: bool = False) -> Tuple[
     """
     if not 0.0 < alpha <= 1.0:
         raise ValueError(f"alpha must be in (0,1], got {alpha}")
+    if x.device.type == "mps":
+        # Metal lacks FP64. Keep the reference recurrence and only transfer
+        # this operator, leaving the rest of the factor on the accelerator.
+        result, _ = ewma(x.cpu(), mask.cpu(), alpha)
+        return result.to(x.device), mask
     x64  = x.to(torch.float64).masked_fill(~mask, 0.0)
     # The scan's out= operations cannot propagate forward AD tangents,
     # which can be present even when requires_grad is False.
