@@ -2,6 +2,7 @@
 
 <p align="center">
   <a href="https://arxiv.org/abs/2507.07107">Paper</a> ·
+  <a href="#engineering-benchmarks">Benchmarks</a> ·
   <a href="https://initial-d.github.io/ml-quant-trading/explorer.html">Lab</a> ·
   <a href="https://colab.research.google.com/github/initial-d/ml-quant-trading/blob/main/notebooks/quickstart_colab.ipynb">Colab</a> ·
   <a href="README.zh-CN.md">简体中文</a> ·
@@ -30,6 +31,63 @@ The paper uses a separate, licensed A-share panel.
 Regenerate features, predictions and weights together. Re-run public
 validation after the [0.5.0 fix](https://github.com/initial-d/ml-quant-trading/releases/tag/v0.5.0)
 for [next-day availability](docs/public_data_validation.md#signal-date-availability).
+
+</details>
+
+## Engineering benchmarks
+
+Ranking 1,000 assets across 750 synthetic dates took **3.81 ms on the Apple M5 GPU**
+with MLQuant. On one CPU thread, Polars took **13.35 ms** and MLQuant took
+**23.46 ms**. Polars led the CPU runs on all three operations.
+
+[![Median milliseconds for mean, standard deviation and rank. MLQuant GPU 3.36, 6.54, 3.81. MLQuant CPU 7.17, 12.68, 23.46. Polars 6.98, 9.16, 13.35. pandas 10.44, 15.89, 28.63. Qlib 18.78, 24.73, 96.74.](docs/assets/research-operators.svg)](https://initial-d.github.io/mlquant-lab/#benchmark)
+
+These operator timings exclude input preparation and include returning results
+to the CPU. End-to-end costs can change the ordering. With transfers included,
+the untiled momentum and volatility pair took 21.60 ms on MPS and 20.43 ms on CPU.
+In a separate 213-factor check, eight factors differed by more than 0.0001
+in at least one eligible z-score across devices.
+
+[Explore the results](https://initial-d.github.io/mlquant-lab/#benchmark) ·
+[Raw samples and environment](https://initial-d.github.io/mlquant-lab/benchmark.json) ·
+[Benchmark script](scripts/benchmark_research.py)
+
+<details>
+<summary>Method, reproduction command and earlier CPU / CUDA runs</summary>
+
+The [recorded revision](https://github.com/initial-d/ml-quant-trading/tree/a9cdff4922fdff5362130fafe85ab2001775e7fc)
+used Python 3.11.18, PyTorch 2.15.0, NumPy 1.26.4, pandas 2.3.3, Polars 2.2.0
+and pyqlib 0.9.7 on macOS 26.6.2. Each case ran in a fresh process with two
+warmups and five timed calls. The fixture uses float32 inputs with ties and gaps.
+Rolling accuracy checks skip the first 19 rows. Qlib ranks are converted back
+to percentiles. These synthetic tests have no trading costs or return claims.
+
+```bash
+python scripts/benchmark_research.py --optional --device mps --rows 750 --assets 1000 --repeat 5 --out artifacts/research-toolkit/benchmark.json
+```
+
+**Earlier experiments with different protocols**
+
+On a single Apple M5 thread, a masked 20-row mean took
+a median of 7.57–7.73 ms in PyTorch and 12.55–12.63 ms in pandas on a 750 × 1,000
+synthetic panel. Both used the same FP64 inputs, masks and warm-up policy.
+
+[![Apple M5 single-thread CPU timings for three panel sizes, showing both runs](docs/assets/research-cpu.svg)](docs/benchmarking.md#matched-controls)
+
+On an RTX 5060 Laptop GPU with synthetic inputs already in memory, the
+[parallel EWMA scan](docs/benchmarking.md#opt-in-cuda-ewma) averaged 0.36 and
+0.42 ms across two runs. The sequential recurrence averaged 37.03 and
+35.93 ms. It remains the default because the scan can lose precision
+through cancellation.
+
+Both comparisons time individual operations on synthetic inputs.
+[CPU timings](docs/benchmarking.md#matched-controls) are medians excluding
+input generation. The GPU runs use 750 × 1,000 inputs already on the device.
+
+[CPU run 1](docs/benchmarks/controls-20261214-1.json) ·
+[CPU run 2](docs/benchmarks/controls-20261214-2.json) ·
+[CUDA runs](docs/benchmarks/ewma-20261213.jsonl) ·
+[Community benchmarks](docs/benchmark_board.md)
 
 </details>
 
@@ -187,34 +245,6 @@ Downloads varied across machines. These returns illustrate cost sensitivity only
 · [Recalculate in Colab](https://colab.research.google.com/github/initial-d/ml-quant-trading/blob/main/notebooks/etf_costs.ipynb)
 · [English analysis](https://github.com/initial-d/ml-quant-trading/discussions/126)
 · [知乎实验解读](https://zhuanlan.zhihu.com/p/2115904434173756007)
-
-## Engineering benchmarks
-
-On a single Apple M5 thread, a masked 20-row mean took
-a median of 7.57–7.73 ms in PyTorch and 12.55–12.63 ms in pandas on a 750 × 1,000
-synthetic panel. Both used the same FP64 inputs, masks and warm-up policy.
-
-[![Apple M5 single-thread CPU timings for three panel sizes, showing both runs](docs/assets/research-cpu.svg)](docs/benchmarking.md#matched-controls)
-
-On an RTX 5060 Laptop GPU with synthetic inputs already in memory, the
-[parallel EWMA scan](docs/benchmarking.md#opt-in-cuda-ewma) averaged 0.36 and
-0.42 ms across two runs. The sequential recurrence averaged 37.03 and
-35.93 ms. It remains the default because the scan can lose precision
-through cancellation.
-
-<details>
-<summary>Timing protocol and raw measurements</summary>
-
-Both comparisons time individual operations on synthetic inputs.
-[CPU timings](docs/benchmarking.md#matched-controls) are medians excluding
-input generation. The GPU runs use 750 × 1,000 inputs already on the device.
-
-[CPU run 1](docs/benchmarks/controls-20261214-1.json) ·
-[CPU run 2](docs/benchmarks/controls-20261214-2.json) ·
-[CUDA runs](docs/benchmarks/ewma-20261213.jsonl) ·
-[Community benchmarks](docs/benchmark_board.md)
-
-</details>
 
 ## Reproducibility
 

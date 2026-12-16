@@ -621,6 +621,7 @@
     <div class="brand">ml-quant-trading</div>
     <nav class="nav" aria-label="Primary">
       <a href="#method">Method</a>
+      <a href="#benchmarks">Benchmarks</a>
       <a href="#validation">Validation</a>
       <a href="#cite">Paper</a>
       <a href="#start">Start</a>
@@ -640,6 +641,7 @@
       </p>
       <div class="actions">
         <a class="button" href="#start">Run the pipeline →</a>
+        <a class="button secondary" href="#benchmarks">Compare performance</a>
         <a class="button secondary" href="paper.html">Read the paper</a>
         <a class="button secondary" href="https://github.com/initial-d/ml-quant-trading">View on GitHub</a>
       </div>
@@ -675,7 +677,38 @@
       </div>
     </section>
 
-    <section id="cite" class="section band">
+    <section id="benchmarks" class="section band">
+      <div class="section-inner text-block">
+        <h2>How fast is a cross-sectional rank?</h2>
+        <p>
+          On a synthetic panel of 750 dates and 1,000 assets, MLQuant ranked
+          each date’s assets in <strong>3.81 ms for the entire panel</strong> on the
+          Apple M5 GPU. Polars led the single-thread CPU runs at 13.35 ms.
+          MLQuant on CPU took 23.46 ms.
+        </p>
+        <a href="assets/research-operators.svg">
+          <img class="pipeline" src="assets/research-operators.svg" width="1080" height="520"
+               alt="Apple M5 operator timings. MLQuant on GPU led all three workloads. Polars led on CPU, followed by MLQuant, pandas and Qlib. Open the chart to enlarge it.">
+        </a>
+        <p>
+          Medians of five calls after two warmups. These timings exclude input setup and
+          include copying results back to the CPU. Including input transfers, the untiled
+          two-factor calculation took 21.60 ms on GPU and 20.43 ms on CPU.
+        </p>
+        <p>
+          A separate check found matching masks across 213 factors, but eight had
+          at least one z-score difference above 0.0001 between CPU and GPU.
+          These synthetic measurements cover computation only.
+        </p>
+        <div class="actions">
+          <a class="button" href="https://initial-d.github.io/mlquant-lab/#benchmark">Explore the benchmark →</a>
+          <a class="button secondary" href="https://initial-d.github.io/mlquant-lab/benchmark.json">Raw samples and environment</a>
+          <a class="button secondary" href="https://github.com/initial-d/ml-quant-trading/blob/a9cdff4922fdff5362130fafe85ab2001775e7fc/scripts/benchmark_research.py">Reproduce the test</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="cite" class="section">
       <div class="section-inner split">
         <div class="text-block">
           <h2>From paper to code</h2>
