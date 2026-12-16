@@ -51,6 +51,7 @@ from ..training.walk_forward import WalkForwardConfig, train_walk_forward
 from ..utils.config import load_config
 from ..utils.seed import seed_everything
 from .study import study_command
+from .factor_audit import factor_audit_command
 
 
 PROJECT_URL = "https://github.com/initial-d/ml-quant-trading"
@@ -1017,6 +1018,7 @@ def cmd_systemone_evaluate(
     click.echo(f"wrote {output_path}")
 
 
+cli.add_command(factor_audit_command)
 cli.add_command(study_command(False))
 cli.add_command(study_command(True))
 
