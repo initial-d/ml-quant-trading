@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 520" width="1080" height="520" role="img" aria-labelledby="title desc" font-family="Arial, Helvetica, sans-serif">
+  <title id="title">Operator latency on Apple M5, median milliseconds</title>
+  <desc id="desc">Synthetic 750 by 1,000 panel. Each column has its own linear scale. CPU runs use one thread. The MPS row runs on the GPU.</desc>
+  <rect width="1080" height="520" rx="18" fill="#edf4f6"/>
+  <text x="32" y="46" font-size="19" fill="#07685e" font-weight="700" letter-spacing="2">APPLE M5  /  SYNTHETIC</text>
+  <text x="1048" y="46" font-size="20" fill="#395469" text-anchor="end">750 dates × 1,000 assets</text>
+  <rect x="20" y="74" width="1040" height="376" rx="12" fill="#fff"/>
+  <rect x="22" y="132" width="1036" height="60" rx="6" fill="#daf0eb"/>
+  <text x="40" y="112" font-size="22" font-weight="700" fill="#102941">Median time (ms)</text>
+  <text x="40" y="170" font-size="24" font-weight="700" fill="#102941">MLQuant</text>
+  <text x="166" y="169" font-size="18" fill="#395469">GPU · MPS</text>
+  <text x="40" y="232" font-size="24" font-weight="700" fill="#102941">MLQuant</text>
+  <text x="166" y="231" font-size="18" fill="#395469">CPU</text>
+  <text x="40" y="294" font-size="24" font-weight="700" fill="#102941">Polars</text>
+  <text x="166" y="293" font-size="18" fill="#395469">CPU</text>
+  <text x="40" y="356" font-size="24" font-weight="700" fill="#102941">pandas</text>
+  <text x="166" y="355" font-size="18" fill="#395469">CPU</text>
+  <text x="40" y="418" font-size="24" font-weight="700" fill="#102941">Qlib</text>
+  <text x="166" y="417" font-size="18" fill="#395469">CPU</text>
+  <text x="294" y="112" font-size="22" font-weight="700" fill="#102941">20-row mean</text>
+  <rect x="294" y="152" width="148" height="18" rx="3" fill="#e8eef1"/>
+  <rect x="294" y="152" width="26.52" height="18" rx="3" fill="#007663"/>
+  <text x="529" y="170" font-size="24" fill="#102941" text-anchor="end">3.36</text>
+  <rect x="294" y="214" width="148" height="18" rx="3" fill="#e8eef1"/>
+  <rect x="294" y="214" width="56.49" height="18" rx="3" fill="#315d86"/>
+  <text x="529" y="232" font-size="24" fill="#102941" text-anchor="end">7.17</text>
+  <rect x="294" y="276" width="148" height="18" rx="3" fill="#e8eef1"/>
+  <rect x="294" y="276" width="55.01" height="18" rx="3" fill="#647f94"/>
+  <text x="529" y="294" font-size="24" fill="#102941" text-anchor="end">6.98</text>
+  <rect x="294" y="338" width="148" height="18" rx="3" fill="#e8eef1"/>
+  <rect x="294" y="338" width="82.27" height="18" rx="3" fill="#647f94"/>
+  <text x="529" y="356" font-size="24" fill="#102941" text-anchor="end">10.44</text>
+  <rect x="294" y="400" width="148" height="18" rx="3" fill="#e8eef1"/>
+  <rect x="294" y="400" width="148.00" height="18" rx="3" fill="#647f94"/>
+  <text x="529" y="418" font-size="24" fill="#102941" text-anchor="end">18.78</text>
+  <text x="544" y="112" font-size="22" font-weight="700" fill="#102941">20-row std. dev.</text>
+  <rect x="544" y="152" width="148" height="18" rx="3" fill="#e8eef1"/>
+  <rect x="544" y="152" width="39.13" height="18" rx="3" fill="#007663"/>
+  <text x="779" y="170" font-size="24" fill="#102941" text-anchor="end">6.54</text>
+  <rect x="544" y="214" width="148" height="18" rx="3" fill="#e8eef1"/>
+  <rect x="544" y="214" width="75.90" height="18" rx="3" fill="#315d86"/>
+  <text x="779" y="232" font-size="24" fill="#102941" text-anchor="end">12.68</text>
+  <rect x="544" y="276" width="148" height="18" rx="3" fill="#e8eef1"/>
+  <rect x="544" y="276" width="54.80" height="18" rx="3" fill="#647f94"/>
+  <text x="779" y="294" font-size="24" fill="#102941" text-anchor="end">9.16</text>
+  <rect x="544" y="338" width="148" height="18" rx="3" fill="#e8eef1"/>
+  <rect x="544" y="338" width="95.06" height="18" rx="3" fill="#647f94"/>
+  <text x="779" y="356" font-size="24" fill="#102941" text-anchor="end">15.89</text>
+  <rect x="544" y="400" width="148" height="18" rx="3" fill="#e8eef1"/>
+  <rect x="544" y="400" width="148.00" height="18" rx="3" fill="#647f94"/>
+  <text x="779" y="418" font-size="24" fill="#102941" text-anchor="end">24.73</text>
+  <text x="794" y="112" font-size="22" font-weight="700" fill="#102941">Cross-sectional rank</text>
+  <rect x="794" y="152" width="148" height="18" rx="3" fill="#e8eef1"/>
+  <rect x="794" y="152" width="5.83" height="18" rx="3" fill="#007663"/>
+  <text x="1029" y="170" font-size="24" fill="#102941" text-anchor="end">3.81</text>
+  <rect x="794" y="214" width="148" height="18" rx="3" fill="#e8eef1"/>
+  <rect x="794" y="214" width="35.88" height="18" rx="3" fill="#315d86"/>
+  <text x="1029" y="232" font-size="24" fill="#102941" text-anchor="end">23.46</text>
+  <rect x="794" y="276" width="148" height="18" rx="3" fill="#e8eef1"/>
+  <rect x="794" y="276" width="20.43" height="18" rx="3" fill="#647f94"/>
+  <text x="1029" y="294" font-size="24" fill="#102941" text-anchor="end">13.35</text>
+  <rect x="794" y="338" width="148" height="18" rx="3" fill="#e8eef1"/>
+  <rect x="794" y="338" width="43.80" height="18" rx="3" fill="#647f94"/>
+  <text x="1029" y="356" font-size="24" fill="#102941" text-anchor="end">28.63</text>
+  <rect x="794" y="400" width="148" height="18" rx="3" fill="#e8eef1"/>
+  <rect x="794" y="400" width="148.00" height="18" rx="3" fill="#647f94"/>
+  <text x="1029" y="418" font-size="24" fill="#102941" text-anchor="end">96.74</text>
+  <text x="32" y="492" fill="#395469" font-size="20">One CPU thread · 5 timed runs · Lower is faster · Compare bars within each column</text>
+</svg>
