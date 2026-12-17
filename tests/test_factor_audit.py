@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 from click.testing import CliRunner
 
@@ -10,15 +11,9 @@ D1, D2, D3 = '2026-01-01', '2026-01-02', '2026-01-03'
 
 def fixture(tmp_path):
     prices, factors, compare = (tmp_path / name for name in ('quotes.csv', 'factors.csv', 'gpu.csv'))
-    prices.write_text(
-        'date,ticker,close,blocked\n'
-        f'{D3},003,13,0\n{D1},001,10,0\n{D1},002,11,0\n{D1},003,12,0\n'
-        f'{D2},001,10,1\n{D2},002,11,0\n{D3},001,11,0\n{D3},002,12,0\n'
-    )
-    factors.write_text(
-        'date,ticker,value\n'
-        f'{D2},001,9\n{D2},002,2\n{D3},001,3\n{D3},002,3\n{D3},003,8\n'
-    )
+    assets = Path(__file__).resolve().parents[1] / 'docs' / 'assets' / 'factor-audit'
+    for dest in (prices, factors):
+        dest.write_bytes((assets / dest.name).read_bytes())
     compare.write_text(
         'date,ticker,value\n'
         f'{D2},002,2\n{D3},001,2\n{D3},002,3\n{D3},003,\n'
