@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What changes a backtest? · MLQuant</title>
-<meta name="description" content="Try three backtest checks in your browser. Compare rolling means of 104 and 101, vary trading costs on 20 ETFs, and block a sale in a synthetic portfolio.">
+<meta name="description" content="Audit a synthetic factor export, inspect a rolling window, vary trading costs on 20 ETFs, and block a sale in a synthetic portfolio.">
 <link rel="canonical" href="https://initial-d.github.io/ml-quant-trading/explorer.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="What changes a backtest? Three interactive checks">
@@ -38,11 +38,30 @@ section{scroll-margin-top:14px}
 #third.excluded b{text-decoration:line-through}
 #mean{font-variant-numeric:tabular-nums;font-weight:600;margin-top:8px}
 @media(max-width:600px){.row{grid-template-columns:1fr auto;gap:4px}.track{grid-row:2;grid-column:1/3}button{padding:10px 8px}nav{font-size:14px}}
+#factor-audit pre{background:#f2f6f5;border-radius:8px;padding:12px;overflow:auto}
+#audit-rows{display:grid;gap:8px;padding-left:22px;font-variant-numeric:tabular-nums}
 </style>
 <nav><a href="./">MLQUANT / LAB</a><a href="paper.html">Paper ↗</a><a href="https://github.com/initial-d/ml-quant-trading">GitHub ↗</a></nav>
 <main>
 <h1>What changes a backtest?</h1>
 <p>Change one assumption at a time. These checks extend the research code. The paper’s A-share models and proprietary data are outside this experiment.</p>
+<p><a href="#factor-audit">Try the factor audit ↓</a></p>
+<section id="factor-audit">
+<header><small>Tool / Synthetic CSV fixture</small></header>
+<h2>Audit a factor export before trusting its ranks</h2>
+<p>Ticker 001 is blocked on January 2. Ticker 003 has no quote that day. Use a two-row trailing window to see what carries into January 3, and how filtering the signal-date universe changes a percentile rank.</p>
+<label><input type="checkbox" id="audit-filter" checked> Exclude blocked or missing-price rows from daily rankings</label>
+<aside id="audit-summary" aria-live="polite">Loading the synthetic fixture…</aside>
+<ul id="audit-rows"></ul>
+<p class="note">Flags identify windows to inspect, not proof that external code used a blocked price. The example uses fixed synthetic files and sends no user data. For your own exports, run the CLI locally.</p>
+<div class="links">
+<a href="assets/factor-audit/quotes.csv" download>Download quotes.csv</a>
+<a href="assets/factor-audit/factors.csv" download>Download factors.csv</a>
+<a href="https://pypi.org/project/mlquantx/">PyPI package</a>
+</div>
+<pre><code>python -m pip install 'mlquantx&gt;=0.6.0'
+mlquant factor-audit --prices quotes.csv --factors factors.csv --window 2 --json-out -</code></pre>
+</section>
 <section id="costs">
 <header><small>01 / Public data · 20 ETFs</small><small>2021–2024 · Linux run 1</small></header>
 <h2>How much does turnover cost?</h2>
@@ -257,5 +276,52 @@ for (const button of document.querySelectorAll(".share")) {
 byId("metric").onchange=draw;
 byId("lock").onchange=byId("mask").onchange=examples;
 draw();examples();
+
+async function auditExample() {
+  // Only parse the two bundled synthetic files (simple unquoted fields).
+  async function fixture(name) {
+    const response = await fetch(`assets/factor-audit/${name}.csv`);
+    if (!response.ok) throw new Error(`Unable to load ${name}.csv`);
+    return (await response.text()).trim().split(/\r?\n/).slice(1).map(row => row.split(","));
+  }
+  const [quotes, factors] = await Promise.all([fixture("quotes"), fixture("factors")]);
+  const dates = Array.from(new Set(quotes.map(row => row[0]))).sort();
+  const byKey = new Map(quotes.map(([date, ticker, close, blocked]) => [`${date}/${ticker}`, {close, blocked: blocked === "1"}]));
+  const rows = factors.map(([date, ticker, value]) => {
+    const key = `${date}/${ticker}`;
+    const position = dates.indexOf(date);
+    const window = dates.slice(Math.max(0, position - 1), position + 1).map(day => byKey.get(`${day}/${ticker}`));
+    const quote = byKey.get(key);
+    return {date, ticker, value: Number(value), eligible: Boolean(quote?.close) && !quote.blocked,
+      blocked: window.some(q => q?.blocked), missing: window.some(q => !q?.close)};
+  });
+  function percentile(row, candidates) {
+    const daily = candidates.filter(other => other.date === row.date);
+    const lower = daily.filter(other => other.value < row.value).length;
+    const tied = daily.filter(other => other.value === row.value).length;
+    return (lower + (tied + 1) / 2) / daily.length;
+  }
+  const eligible = rows.filter(row => row.eligible);
+  const changed = eligible.filter(row => Math.abs(percentile(row, rows) - percentile(row, eligible)) > 1e-12);
+  const filter = byId("audit-filter");
+  function renderAudit() {
+    byId("audit-summary").textContent = `${rows.length} scores · ${rows.filter(r => r.blocked).length} blocked-window flags · ${rows.filter(r => r.missing).length} missing-window flag · ${changed.length} eligible rank change when filtered`;
+    const result = rows.map(row => {
+      const li = document.createElement("li");
+      const before = percentile(row, rows).toFixed(2);
+      const after = row.eligible ? percentile(row, eligible).toFixed(2) : "excluded";
+      const flags = [row.blocked && "blocked input in window", row.missing && "missing quote in window"].filter(Boolean);
+      li.textContent = `${row.date} · ${row.ticker} · rank ${filter.checked ? `${before} → ${after}` : before}${flags.length ? ` · ${flags.join(", ")}` : ""}`;
+      return li;
+    });
+    byId("audit-rows").replaceChildren(...result);
+  }
+  filter.onchange = renderAudit;
+  renderAudit();
+}
+auditExample().catch(() => {
+  byId("audit-summary").textContent = "The synthetic files could not be loaded. Try the downloadable CSVs in the local CLI.";
+  byId("audit-filter").disabled = true;
+});
 </script>
 </html>
