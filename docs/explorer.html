@@ -58,6 +58,7 @@ section{scroll-margin-top:14px}
 <a href="assets/factor-audit/quotes.csv" download>Download quotes.csv</a>
 <a href="assets/factor-audit/factors.csv" download>Download factors.csv</a>
 <a href="https://pypi.org/project/mlquantx/">PyPI package</a>
+<button class="share" id="audit-share" aria-label="Copy link to this factor audit setting" disabled>Copy link</button>
 </div>
 <pre><code>python -m pip install 'mlquantx&gt;=0.6.0'
 mlquant factor-audit --prices quotes.csv --factors factors.csv --window 2 --json-out -</code></pre>
@@ -257,6 +258,7 @@ for (const button of document.querySelectorAll(".share")) {
   button.onclick = async () => {
     const section = button.closest("section").id;
     const settings = {
+      "factor-audit": {filter: Number(byId("audit-filter").checked)},
       costs: {bps: rate, metric: metricSelect.value},
       window: {mask: Number(byId("mask").checked)},
       sale: {lock: Number(byId("lock").checked)}
@@ -304,6 +306,7 @@ async function auditExample() {
   const eligible = rows.filter(row => row.eligible);
   const changed = eligible.filter(row => Math.abs(percentile(row, rows) - percentile(row, eligible)) > 1e-12);
   const filter = byId("audit-filter");
+  filter.checked = params.get("filter") !== "0";
   function renderAudit() {
     byId("audit-summary").textContent = `${rows.length} scores · ${rows.filter(r => r.blocked).length} blocked-window flags · ${rows.filter(r => r.missing).length} missing-window flag · ${changed.length} eligible rank change when filtered`;
     const result = rows.map(row => {
@@ -318,6 +321,7 @@ async function auditExample() {
   }
   filter.onchange = renderAudit;
   renderAudit();
+  byId("audit-share").disabled = false;
 }
 auditExample().catch(() => {
   byId("audit-summary").textContent = "The synthetic files could not be loaded. Try the downloadable CSVs in the local CLI.";
