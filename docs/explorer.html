@@ -60,8 +60,11 @@ section{scroll-margin-top:14px}
 <a href="https://pypi.org/project/mlquantx/">PyPI package</a>
 <button class="share" id="audit-share" aria-label="Copy link to this factor audit setting" disabled>Copy link</button>
 </div>
-<pre><code>python -m pip install 'mlquantx&gt;=0.6.0'
+<p class="note">Save both CSVs in the same folder, then run these commands there.</p>
+<pre><code id="audit-command">python -m pip install "mlquantx&gt;=0.6.0"
 mlquant factor-audit --prices quotes.csv --factors factors.csv --window 2 --json-out -</code></pre>
+<button type="button" id="audit-copy-command">Copy commands</button>
+<span class="note" id="audit-copy-status" role="status"></span>
 </section>
 <section id="costs">
 <header><small>01 / Public data · 20 ETFs</small><small>2021–2024 · Linux run 1</small></header>
@@ -275,6 +278,23 @@ for (const button of document.querySelectorAll(".share")) {
     }
   };
 }
+byId("audit-copy-command").onclick = async () => {
+  const code = byId("audit-command");
+  const status = byId("audit-copy-status");
+  try {
+    await navigator.clipboard.writeText(code.textContent);
+    status.textContent = "Commands copied.";
+  } catch {
+    const selection = window.getSelection();
+    if (selection) {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      selection.removeAllRanges();
+      selection.addRange(range);
+    }
+    status.textContent = "Clipboard unavailable. Copy the commands from the code block above.";
+  }
+};
 byId("metric").onchange=draw;
 byId("lock").onchange=byId("mask").onchange=examples;
 draw();examples();
