@@ -31,6 +31,28 @@ def test_locked_sale_cannot_finance_new_position_and_retains_next_return():
     assert full.cumulative_equity[-1] == pytest.approx(1.2)
 
 
+def test_two_blocked_sales_then_partial_reopening_fill():
+    targets = [[1., 0.], [0., 1.], [0., 1.], [0., 1.]]
+    returns = [[0., 0.], [0., 0.], [-.25, .5], [.5, .5]]
+    sell = [[True, True], [False, True], [False, True], [True, True]]
+    caps = [[2., 2.], [2., 2.], [2., 2.], [.25, 2.]]
+    result = run_constrained_backtest(targets, returns, sell_allowed=sell,
+                                      max_trade_values=caps, costs_bps=0)
+
+    np.testing.assert_array_equal(result.trade_values[1:3], 0)
+    np.testing.assert_allclose(result.permission_unfilled[1:3, 0], [-1., -.75])
+    # A marks from .75 to 1.125 before trading; B earns no pre-trade return.
+    np.testing.assert_allclose(result.cumulative_equity, [1., 1., .75, 1.125])
+    np.testing.assert_allclose(result.requested_trade_values[-1], [-1.125, 1.125])
+    np.testing.assert_allclose(result.trade_values[-1], [-.25, .25])
+    np.testing.assert_allclose(result.cap_unfilled[-1], [-.875, 0.])
+    np.testing.assert_allclose(result.cash_unfilled[-1], [0., .875])
+    np.testing.assert_allclose(result.weights[-1] * result.cumulative_equity[-1], [.875, .25])
+    assert result.trade_values[-1, 1] <= -result.trade_values[-1, 0]
+    assert np.all(result.cash_equity >= 0)
+    np.testing.assert_allclose(result.cash_equity, 0, atol=1e-15)
+
+
 def test_blocked_buy_does_not_block_sale_or_charge_unfilled_order_fees():
     allowed = np.array([[True, True], [True, False]])
     result = run_constrained_backtest([[1., 0.], [0., 1.]], np.zeros((2, 2)),
