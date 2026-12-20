@@ -39,6 +39,8 @@ section{scroll-margin-top:14px}
 #mean{font-variant-numeric:tabular-nums;font-weight:600;margin-top:8px}
 @media(max-width:600px){.row{grid-template-columns:1fr auto;gap:4px}.track{grid-row:2;grid-column:1/3}button{padding:10px 8px}nav{font-size:14px}}
 #factor-audit pre{background:#f2f6f5;border-radius:8px;padding:12px;overflow:auto}
+#audit-rows summary{cursor:pointer}
+#audit-rows ul{margin:6px 0;padding-left:24px}
 #audit-rows{display:grid;gap:8px;padding-left:22px;font-variant-numeric:tabular-nums}
 </style>
 <nav><a href="./">MLQUANT / LAB</a><a href="paper.html">Paper ↗</a><a href="https://github.com/initial-d/ml-quant-trading">GitHub ↗</a></nav>
@@ -49,7 +51,7 @@ section{scroll-margin-top:14px}
 <section id="factor-audit">
 <header><small>Tool / Synthetic CSV fixture</small></header>
 <h2>Audit a factor export before trusting its ranks</h2>
-<p>Ticker 001 is blocked on January 2. Ticker 003 has no quote that day. Use a two-row trailing window to see what carries into January 3, and how filtering the signal-date universe changes a percentile rank.</p>
+<p>Ticker 001 is blocked on January 2. Ticker 003 has no quote that day. Use a two-row trailing window to see what carries into January 3, and how filtering the signal-date universe changes a percentile rank. Expand a flagged score to see the exact dates in its window.</p>
 <label><input type="checkbox" id="audit-filter" checked> Exclude blocked or missing-price rows from daily rankings</label>
 <aside id="audit-summary" aria-live="polite">Loading the synthetic fixture…</aside>
 <ul id="audit-rows"></ul>
@@ -312,10 +314,10 @@ async function auditExample() {
   const rows = factors.map(([date, ticker, value]) => {
     const key = `${date}/${ticker}`;
     const position = dates.indexOf(date);
-    const window = dates.slice(Math.max(0, position - 1), position + 1).map(day => byKey.get(`${day}/${ticker}`));
+    const window = dates.slice(Math.max(0, position - 1), position + 1).map(day => ({day, quote: byKey.get(`${day}/${ticker}`)}));
     const quote = byKey.get(key);
     return {date, ticker, value: Number(value), eligible: Boolean(quote?.close) && !quote.blocked,
-      blocked: window.some(q => q?.blocked), missing: window.some(q => !q?.close)};
+      window, blocked: window.some(({quote}) => quote?.blocked), missing: window.some(({quote}) => !quote?.close)};
   });
   function percentile(row, candidates) {
     const daily = candidates.filter(other => other.date === row.date);
@@ -329,12 +331,31 @@ async function auditExample() {
   filter.checked = params.get("filter") !== "0";
   function renderAudit() {
     byId("audit-summary").textContent = `${rows.length} scores · ${rows.filter(r => r.blocked).length} blocked-window flags · ${rows.filter(r => r.missing).length} missing-window flag · ${changed.length} eligible rank change when filtered`;
+    const openRows = new Set(Array.from(byId("audit-rows").querySelectorAll("details[open]"), details => details.dataset.key));
     const result = rows.map(row => {
       const li = document.createElement("li");
       const before = percentile(row, rows).toFixed(2);
       const after = row.eligible ? percentile(row, eligible).toFixed(2) : "excluded";
       const flags = [row.blocked && "blocked input in window", row.missing && "missing quote in window"].filter(Boolean);
-      li.textContent = `${row.date} · ${row.ticker} · rank ${filter.checked ? `${before} → ${after}` : before}${flags.length ? ` · ${flags.join(", ")}` : ""}`;
+      const label = `${row.date} · ${row.ticker} · rank ${filter.checked ? `${before} → ${after}` : before}${flags.length ? ` · ${flags.join(", ")}` : ""}`;
+      if (!flags.length) {
+        li.textContent = label;
+        return li;
+      }
+      const details = document.createElement("details");
+      details.dataset.key = `${row.date}/${row.ticker}`;
+      details.open = openRows.has(details.dataset.key);
+      const summary = document.createElement("summary");
+      summary.textContent = label;
+      const evidence = document.createElement("ul");
+      for (const {day, quote} of row.window) {
+        const entry = document.createElement("li");
+        const price = quote?.close ? `close ${quote.close}` : "missing quote";
+        entry.textContent = `${day} · ${price}${quote?.blocked ? " · blocked" : ""}`;
+        evidence.append(entry);
+      }
+      details.append(summary, evidence);
+      li.append(details);
       return li;
     });
     byId("audit-rows").replaceChildren(...result);
