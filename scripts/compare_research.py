@@ -52,20 +52,45 @@ def qlib_case():
     from qlib.data.ops import Mean
 
     class Column:
-        def load(self, *args, **kwargs):
-            return pd.Series([100.0, 100.0, np.nan, 102.0, 99.0, 104.0])
+        def __init__(self, series):
+            self.series = series
 
-    series = Column().load()
-    # Invoke Qlib's operator directly to bypass provider and expression caches.
-    raw = Mean(Column(), 3)._load_internal("synthetic", 0, 5, "day")
-    x = torch.tensor(series.values[:, None])
-    values, ok = ts_mean(x, torch.isfinite(x), 3)
-    result = values.masked_fill(~ok, torch.nan).flatten().numpy()
-    np.testing.assert_allclose(raw.values[2:], result[2:], rtol=0, atol=1e-10)
+        def load(self, *args, **kwargs):
+            return self.series
+
+    def nullable(values):
+        return [float(v) if np.isfinite(v) else None for v in values]
+
+    window = 3
+    warmup = window - 1
+    panel = np.array([
+        [100.0, 100.0, np.nan, 102.0, 99.0, 104.0],
+        [10.0, np.nan, np.nan, np.nan, 14.0, 16.0],
+    ]).T
+    x = torch.from_numpy(panel)
+    values, ok = ts_mean(x, torch.isfinite(x), window)
+    result = values.masked_fill(~ok, torch.nan).numpy()
+    cases = []
+    for col in range(panel.shape[1]):
+        # Bypass provider and expression caches; run Qlib's actual operator.
+        column = Column(pd.Series(panel[:, col]))
+        raw = Mean(column, window)._load_internal("synthetic", 0, len(panel) - 1, "day")
+        expected = raw.to_numpy()
+        actual = result[:, col]
+        np.testing.assert_array_equal(np.isfinite(expected[warmup:]), ok[warmup:, col].numpy())
+        np.testing.assert_allclose(expected[warmup:], actual[warmup:], rtol=0, atol=1e-10)
+        cases.append({"qlib": nullable(expected), "mlquant": nullable(actual)})
+
+    gap = cases[1]
     return {
         "pyqlib": version("pyqlib"),
-        "qlib": raw.tolist(),
-        "mlquant": [float(v) if np.isfinite(v) else None for v in result],
+        **cases[0],  # Preserve the original control's report keys.
+        "all_missing_window": {
+            "input": nullable(panel[:, 1]),
+            "window": window,
+            "warmup": {backend: outputs[:warmup] for backend, outputs in gap.items()},
+            "after_warmup": {backend: outputs[warmup:] for backend, outputs in gap.items()},
+        },
     }
 
 
