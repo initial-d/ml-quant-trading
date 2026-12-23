@@ -1,6 +1,9 @@
-import numpy as np
+import json
 
-from scripts.compare_research import fills_case, rolling_case
+import numpy as np
+import pytest
+
+from scripts.compare_research import fills_case, qlib_case, rolling_case
 
 
 def test_matched_rolling_controls():
@@ -20,7 +23,6 @@ def test_blocked_sale_changes_reopening_exposure():
 
 def test_explorer_matches_archived_csv():
     import csv
-    import json
     from pathlib import Path
 
     docs = Path(__file__).resolve().parents[1] / "docs"
@@ -33,3 +35,19 @@ def test_explorer_matches_archived_csv():
         assert row["strategy"] == original["strategy"]
         for metric in ("effective_costs_bps", "ann_return", "max_dd", "final_equity", "turnover"):
             assert row[metric] == float(original[metric])
+
+
+def test_qlib_rolling_mean_missing_window_and_recovery():
+    pytest.importorskip("qlib")
+    report = json.loads(json.dumps(qlib_case(), allow_nan=False))
+    assert report["qlib"][:2] == [100.0, 100.0]
+    assert report["mlquant"][:2] == [None, None]
+    assert report["all_missing_window"] == {
+        "input": [10.0, None, None, None, 14.0, 16.0],
+        "window": 3,
+        "warmup": {"qlib": [10.0, 10.0], "mlquant": [None, None]},
+        "after_warmup": {
+            "qlib": [10.0, None, 14.0, 15.0],
+            "mlquant": [10.0, None, 14.0, 15.0],
+        },
+    }
