@@ -59,6 +59,7 @@ python scripts/benchmark_tensor_factors.py \
 | Maintainer | `2765d19` | Windows 11 10.0.26200 | 3.14.4 | 2.11.0+cpu | 1 / 1 | Intel Core i7-1255U, 10 cores / 12 threads | none | `make benchmark` | CPU-only protocol v1 baseline |
 | [@sergio12S](https://github.com/sergio12S) | `2a91c6b` | macOS 26.5.2 arm64 | 3.10.16 | 2.13.0 | 1 / 1 | Apple M4, 10 logical CPUs | none | canonical protocol v1 command in [issue #59](https://github.com/initial-d/ml-quant-trading/issues/59) | Community CPU report; `ts_corr` unstable across repeats |
 | [@Angelo9up](https://github.com/Angelo9up) | `f8a48a3` | Windows 10 10.0.26200 | 3.11.4 | 2.14.0+cpu | 1 / 1 | Intel64 Family 6 Model 158 Stepping 11, 4 logical CPUs | none | canonical protocol v1 command in [issue #67](https://github.com/initial-d/ml-quant-trading/issues/67) | Community CPU report from a fresh main checkout |
+| [@voilentKiller0](https://github.com/voilentKiller0) | `37b61ee` | Ubuntu 24.04.5 LTS x86_64 | 3.12.16 | 2.16.0+cpu | 1 / 1 | Intel Xeon @ 2.00GHz, 4 logical CPUs (cloud VM) | none | canonical protocol v1 command ([raw JSON](benchmarks/protocol-v1-linux-xeon-20261224.json)) | Community CPU report on virtualized VM; `ts_corr` variance (std 76.4 ms) |
 | Maintainer via DSH | `960de19` | Windows 11 10.0.26200 | 3.14.4 | 2.11.0+cpu | 1 / 1 | Intel Core i7-1255U, 10 cores / 12 threads | none | DSH-assisted command in [issue #61](https://github.com/initial-d/ml-quant-trading/issues/61) | Agent-assisted seed report; high variance on `ts_corr` and `ts_rank` |
 
 ### Maintainer Protocol v1: Intel Core i7-1255U
@@ -200,6 +201,47 @@ Environment:
 The report states that PyTorch intra-op and inter-op thread counts were fixed at
 one, no CUDA device was available, and no unusual thermal throttling,
 shared-device load, or memory-limit conditions were observed.
+
+### Community Protocol v1: Linux Intel Xeon @ 2.00GHz (Cloud VM)
+
+Raw JSON output with all ten measured samples per case is archived at
+[`benchmarks/protocol-v1-linux-xeon-20261224.json`](benchmarks/protocol-v1-linux-xeon-20261224.json)
+for [issue #7](https://github.com/initial-d/ml-quant-trading/issues/7). This is
+synthetic tensor throughput only, not predictive or trading evidence; cost
+assumptions are not applicable. It is included for reproducibility and runtime
+context, not as a controlled ranking against bare-metal or other VM runs.
+
+Environment:
+
+- Contributor: [@voilentKiller0](https://github.com/voilentKiller0)
+- Commit: `37b61ee86491d34a8787d5f156d59309e6bff41a` (clean working tree)
+- Protocol: `v1`
+- Started at UTC: `2026-12-24T16:31:14+00:00`
+- Machine: `Intel(R) Xeon(R) CPU @ 2.00GHz`, `x86_64`, 1 socket / 4 cores / 1 thread per core (4 logical CPUs, virtualized/hypervisor cloud VM); L1d 64 KiB × 2, L1i 64 KiB × 2, L2 2 MiB × 2, L3 38.5 MiB; AVX/AVX2/FMA/AVX-512 (`avx512f`, `avx512dq`, `avx512cd`, `avx512bw`, `avx512vl`); 15 GiB RAM (8.0 GiB swap unused)
+- OS: Ubuntu 24.04.5 LTS (`Linux-6.18.65-x86_64-with-glibc2.39`)
+- Python: `3.12.16`
+- PyTorch: `2.16.0+cpu`
+- PyTorch threads / interop threads: `1 / 1`
+- CUDA available: `false`
+- Synthetic panel: 750 dates x 1000 stocks
+- Window: 20
+- Warmup / repeat: 3 / 10
+- Seed: 42
+- Exact command: `/opt/pyenv/versions/3.12.16/bin/python scripts/benchmark_tensor_factors.py --device cpu --n-dates 750 --n-stocks 1000 --window 20 --repeat 10 --warmup 3 --threads 1 --interop-threads 1 --seed 42 --json-out artifacts/benchmark-v1.json`
+
+| Device | Case | Mean | Std | Peak CUDA memory |
+| --- | --- | ---: | ---: | ---: |
+| cpu | `cs_rank(close)` | 78.1 ms | 5.1 ms | - |
+| cpu | `ts_mean(close,20)` | 78.7 ms | 1.9 ms | - |
+| cpu | `ts_rank(close,20)` | 205.8 ms | 4.0 ms | - |
+| cpu | `ts_corr(close,returns,20)` | 653.6 ms | 76.4 ms | - |
+| cpu | `ewma(close,0.05)` | 24.5 ms | 823.2 us | - |
+| cpu | `compute_legacy_set(6 factors)` | 961.7 ms | 40.9 ms | - |
+
+No other user workloads were running in the VM during the measurement.
+`ts_corr(close,returns,20)` showed noticeable variance across the 10 repeats
+(min 565.7 ms, max 825.4 ms, std 76.4 ms), which is consistent with
+uncontrolled cloud VM scheduling jitter.
 
 ### DSH Seed Protocol v1: Intel Core i7-1255U
 

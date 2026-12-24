@@ -1,0 +1,170 @@
+{
+  "environment": {
+    "command": "/opt/pyenv/versions/3.12.16/bin/python scripts/benchmark_tensor_factors.py --device cpu --n-dates 750 --n-stocks 1000 --window 20 --repeat 10 --warmup 3 --threads 1 --interop-threads 1 --seed 42 --json-out artifacts/benchmark-v1.json",
+    "command_argv": [
+      "/opt/pyenv/versions/3.12.16/bin/python",
+      "scripts/benchmark_tensor_factors.py",
+      "--device",
+      "cpu",
+      "--n-dates",
+      "750",
+      "--n-stocks",
+      "1000",
+      "--window",
+      "20",
+      "--repeat",
+      "10",
+      "--warmup",
+      "3",
+      "--threads",
+      "1",
+      "--interop-threads",
+      "1",
+      "--seed",
+      "42",
+      "--json-out",
+      "artifacts/benchmark-v1.json"
+    ],
+    "cost_assumptions": "not applicable to tensor throughput",
+    "cpu": "x86_64",
+    "cuda_available": false,
+    "cuda_device": null,
+    "cuda_version": null,
+    "data_source": "deterministic synthetic panel",
+    "limitations": "engineering throughput only; not predictive or trading evidence",
+    "logical_cpus": 4,
+    "n_dates": 750,
+    "n_stocks": 1000,
+    "platform": "Linux-6.18.65-x86_64-with-glibc2.39",
+    "protocol": "v1",
+    "python": "3.12.16",
+    "pytorch": "2.16.0+cpu",
+    "pytorch_interop_threads": 1,
+    "pytorch_threads": 1,
+    "repeat": 10,
+    "repository_commit": "37b61ee86491d34a8787d5f156d59309e6bff41a",
+    "seed": 42,
+    "started_at_utc": "2026-12-24T16:31:14+00:00",
+    "warmup": 3,
+    "window": 20,
+    "working_directory": "/home/antigravity/ml-quant-trading",
+    "working_tree_dirty": false
+  },
+  "results": [
+    {
+      "case": "cs_rank(close)",
+      "device": "cpu",
+      "mean_seconds": 0.07805060170003345,
+      "peak_cuda_memory": "-",
+      "samples_seconds": [
+        0.08051461500008372,
+        0.08894116600004054,
+        0.08206221000000369,
+        0.07896392300017396,
+        0.07395216999975673,
+        0.07262019800009512,
+        0.07650804200011407,
+        0.07237478300021394,
+        0.07991664199971638,
+        0.07465226800013625
+      ],
+      "std_seconds": 0.005137168726147431
+    },
+    {
+      "case": "ts_mean(close,20)",
+      "device": "cpu",
+      "mean_seconds": 0.07870886430009705,
+      "peak_cuda_memory": "-",
+      "samples_seconds": [
+        0.07695551599999817,
+        0.07652198900041185,
+        0.07699173699984385,
+        0.08181855400016502,
+        0.08104906000016854,
+        0.08025780700018004,
+        0.07768617700003233,
+        0.077537183000004,
+        0.07971240899996701,
+        0.07855821100019966
+      ],
+      "std_seconds": 0.001879704888205665
+    },
+    {
+      "case": "ts_rank(close,20)",
+      "device": "cpu",
+      "mean_seconds": 0.2057973019000201,
+      "peak_cuda_memory": "-",
+      "samples_seconds": [
+        0.21022236600038013,
+        0.21086980900008712,
+        0.2034261910002897,
+        0.21171375299991269,
+        0.20531061299971043,
+        0.19910826200020892,
+        0.2055827260001024,
+        0.20476455000016358,
+        0.2036846359997071,
+        0.20329011299963895
+      ],
+      "std_seconds": 0.003983021949443511
+    },
+    {
+      "case": "ts_corr(close,returns,20)",
+      "device": "cpu",
+      "mean_seconds": 0.6536369922000176,
+      "peak_cuda_memory": "-",
+      "samples_seconds": [
+        0.576053007000155,
+        0.5657460090001223,
+        0.6102510949999669,
+        0.6169276460000219,
+        0.6053574709999339,
+        0.6804689609998604,
+        0.6859505190000164,
+        0.8253889689999596,
+        0.6882474549997823,
+        0.6819787900003575
+      ],
+      "std_seconds": 0.07642638125478637
+    },
+    {
+      "case": "ewma(close,0.05)",
+      "device": "cpu",
+      "mean_seconds": 0.024456700499968065,
+      "peak_cuda_memory": "-",
+      "samples_seconds": [
+        0.024140187999819318,
+        0.0243859719998909,
+        0.02407230700009677,
+        0.024189605999708874,
+        0.02438192199997502,
+        0.023981154000011884,
+        0.0244846079999661,
+        0.024091708000014478,
+        0.024086842000087927,
+        0.026752698000109376
+      ],
+      "std_seconds": 0.0008231656374519189
+    },
+    {
+      "case": "compute_legacy_set(6 factors)",
+      "device": "cpu",
+      "mean_seconds": 0.9616976887000419,
+      "peak_cuda_memory": "-",
+      "samples_seconds": [
+        1.0331344800001716,
+        0.9903752919999533,
+        0.948263931999918,
+        0.9293601819999822,
+        0.9127898269998695,
+        0.964026542999818,
+        1.0229781190000722,
+        0.9478165010000339,
+        0.932101951000277,
+        0.9361300600003233
+      ],
+      "std_seconds": 0.04086127285831138
+    }
+  ],
+  "schema_version": 1
+}
