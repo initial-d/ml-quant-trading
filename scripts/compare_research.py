@@ -15,12 +15,18 @@ from mlquant.backtest import run_constrained_backtest, run_self_financing_backte
 from mlquant.features import ts_mean
 
 
-def rolling_case(shape, window=20):
+def rolling_inputs(shape, window=20):
+    """FP64 prices with 5% missing and 3% excluded cells; column one starts empty."""
     rng = np.random.default_rng(42)
     prices = rng.normal(100, 3, shape)
     observed = rng.random(shape) >= 0.05
     eligible = observed & (rng.random(shape) >= 0.03)
     eligible[:window, 0] = False
+    return prices, observed, eligible
+
+
+def rolling_case(shape, window=20):
+    prices, observed, eligible = rolling_inputs(shape, window)
     x, mask = torch.from_numpy(prices), torch.from_numpy(eligible)
     frame, valid = pd.DataFrame(prices), pd.DataFrame(eligible)
 
@@ -43,6 +49,34 @@ def rolling_case(shape, window=20):
         "max_abs_error": float(np.nanmax(abs(reference - actual))),
         "eligible_outputs": int(shared.sum()),
         "changed_by_mask_order": int((delta > 1e-10).sum()),
+    }
+
+
+def polars_case(shape, window=20):
+    """Compare ts_mean with Polars' rolling mean on the rolling_case inputs."""
+    import polars as pl
+
+    prices, _, eligible = rolling_inputs(shape, window)
+    # Masked cells become null, not NaN: Polars treats NaN as a value.
+    frame = pl.DataFrame(
+        {f"c{j}": pl.Series(np.where(eligible[:, j], prices[:, j], np.nan)).fill_nan(None)
+         for j in range(shape[1])}
+    )
+    full_window = pl.int_range(pl.len()) >= window - 1
+    rolled = frame.select(
+        pl.when(full_window).then(pl.all().rolling_mean(window_size=window, min_samples=1))
+    )
+    expected_ok = rolled.select(pl.all().is_not_null()).to_numpy()
+    expected = rolled.to_numpy().astype(np.float64)
+    values, ok = ts_mean(torch.from_numpy(prices), torch.from_numpy(eligible), window)
+    actual, actual_ok = values.numpy(), ok.numpy()
+    np.testing.assert_array_equal(actual_ok, expected_ok)
+    np.testing.assert_allclose(actual[actual_ok], expected[expected_ok], rtol=0, atol=1e-10)
+    return {
+        "shape": shape,
+        "window": window,
+        "available_cells": int(actual_ok.sum()),
+        "max_abs_error": float(np.max(np.abs(actual[actual_ok] - expected[expected_ok]))),
     }
 
 
@@ -108,6 +142,7 @@ def fills_case():
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--qlib", action="store_true")
+    parser.add_argument("--polars", action="store_true")
     args = parser.parse_args()
     torch.set_num_threads(1)
     torch.set_num_interop_threads(1)
@@ -133,6 +168,13 @@ def main():
     }
     if args.qlib:
         report["qlib"] = qlib_case()
+    if args.polars:
+        from importlib.metadata import version
+
+        report["polars"] = {
+            "version": version("polars"),
+            "cases": [polars_case(shape) for shape in [(250, 50), (750, 200), (750, 1000)]],
+        }
     for shape in [(250, 50), (750, 200), (750, 1000)]:
         methods, case = rolling_case(shape)
         samples = {"pandas": [], "torch": []}

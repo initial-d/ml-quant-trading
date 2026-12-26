@@ -3,7 +3,13 @@ import json
 import numpy as np
 import pytest
 
-from scripts.compare_research import fills_case, qlib_case, rolling_case
+from scripts.compare_research import (
+    fills_case,
+    polars_case,
+    qlib_case,
+    rolling_case,
+    rolling_inputs,
+)
 
 
 def test_matched_rolling_controls():
@@ -51,3 +57,18 @@ def test_qlib_rolling_mean_missing_window_and_recovery():
             "mlquant": [10.0, None, 14.0, 15.0],
         },
     }
+
+
+def test_polars_rolling_mean_matches_availability_and_values():
+    pytest.importorskip("polars")
+    import pandas as pd
+
+    stats = polars_case((70, 10))
+    # Count available cells independently: a full 20-row calendar window holding at
+    # least one included value. Column one starts with an empty window.
+    _, _, eligible = rolling_inputs((70, 10))
+    counts = pd.DataFrame(eligible).rolling(20, min_periods=1).sum().to_numpy(copy=True)
+    counts[:19] = 0
+    assert counts[19, 0] == 0
+    assert stats["available_cells"] == int((counts > 0).sum())
+    assert stats["max_abs_error"] <= 1e-10
