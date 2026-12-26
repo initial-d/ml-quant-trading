@@ -239,6 +239,10 @@ PYTHONPATH=src OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python
 ```
 
 Without `--qlib`, the other three checks need only the base dependencies.
+Add `--polars` to compare the same rolling mean with Polars (`python -m pip install polars`).
+It uses the inputs above, sets masked cells to null, requires a full 20-row window and
+one valid value, asserts identical availability and an absolute error of at most 1e-10 on
+available cells, and records the Polars version. Timing is not measured.
 [First run](benchmarks/controls-20261214-1.json) and
 [repeat](benchmarks/controls-20261214-2.json) used clean commit
 `1d3298c7c366a08cad2101fb28e2158918ccfb8f`, macOS 26.6.2 arm64, Apple M5,
