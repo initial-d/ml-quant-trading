@@ -3,6 +3,7 @@
 Usage:
     python scripts/benchmark_tensor_factors.py --device cpu
     python scripts/benchmark_tensor_factors.py --device cuda
+    python scripts/benchmark_tensor_factors.py --device mps
 """
 from __future__ import annotations
 
@@ -39,6 +40,8 @@ class BenchCase:
 def _sync(device: str) -> None:
     if device == "cuda" and torch.cuda.is_available():
         torch.cuda.synchronize()
+    elif device == "mps" and torch.backends.mps.is_available():
+        torch.mps.synchronize()
 
 
 def _time_case(case: BenchCase, *, device: str, warmup: int, repeat: int) -> list[float]:
@@ -61,9 +64,13 @@ def _devices(requested: str) -> list[str]:
         devices = ["cpu"]
         if torch.cuda.is_available():
             devices.append("cuda")
+        if torch.backends.mps.is_available():
+            devices.append("mps")
         return devices
     if requested == "cuda" and not torch.cuda.is_available():
         raise click.ClickException("CUDA requested but unavailable. No benchmark was run.")
+    if requested == "mps" and not torch.backends.mps.is_available():
+        raise click.ClickException("MPS requested but unavailable. No benchmark was run.")
     return [requested]
 
 
@@ -158,6 +165,7 @@ def _environment_payload(
         "cuda_available": torch.cuda.is_available(),
         "cuda_version": torch.version.cuda,
         "cuda_device": torch.cuda.get_device_name(0) if torch.cuda.is_available() else None,
+        "mps_available": torch.backends.mps.is_available(),
         "n_dates": n_dates,
         "n_stocks": n_stocks,
         "window": window,
@@ -192,6 +200,7 @@ def _print_environment(environment: dict[str, object]) -> None:
         ("CUDA available", environment["cuda_available"]),
         ("CUDA version", environment["cuda_version"] or "-"),
         ("CUDA device", environment["cuda_device"] or "-"),
+        ("MPS available", environment["mps_available"]),
         ("Synthetic panel", f"{environment['n_dates']} dates x {environment['n_stocks']} stocks"),
         ("Window", environment["window"]),
         ("Warmup / repeat", f"{environment['warmup']} / {environment['repeat']}"),
@@ -209,7 +218,9 @@ def _write_json_report(path: Path, environment: dict[str, object], results: list
 
 
 @click.command()
-@click.option("--device", type=click.Choice(["auto", "cpu", "cuda"]), default="auto", show_default=True)
+@click.option(
+    "--device", type=click.Choice(["auto", "cpu", "cuda", "mps"]), default="auto", show_default=True
+)
 @click.option("--n-dates", default=750, show_default=True, type=int)
 @click.option("--n-stocks", default=1000, show_default=True, type=int)
 @click.option("--window", default=20, show_default=True, type=int)

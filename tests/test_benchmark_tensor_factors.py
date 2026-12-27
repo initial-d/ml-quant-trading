@@ -14,6 +14,7 @@ from scripts.benchmark_tensor_factors import (
     _environment_payload,
     _repository_state,
     _write_json_report,
+    _devices,
     main,
 )
 
@@ -43,6 +44,21 @@ def test_explicit_unavailable_cuda_exits_unsuccessfully(tmp_path, monkeypatch):
     assert result.exit_code == 1
     assert "CUDA requested but unavailable" in result.output
     assert not path.exists()
+
+
+def test_explicit_unavailable_mps_exits_unsuccessfully(tmp_path, monkeypatch):
+    monkeypatch.setattr("torch.backends.mps.is_available", lambda: False)
+    path = tmp_path / "mps.json"
+    result = CliRunner().invoke(main, ["--device", "mps", "--json-out", str(path)])
+    assert result.exit_code == 1
+    assert "MPS requested but unavailable" in result.output
+    assert not path.exists()
+
+
+def test_auto_devices_include_available_mps(monkeypatch):
+    monkeypatch.setattr("torch.cuda.is_available", lambda: False)
+    monkeypatch.setattr("torch.backends.mps.is_available", lambda: True)
+    assert _devices("auto") == ["cpu", "mps"]
 
 
 def test_benchmark_environment_row_escapes_pipes():
