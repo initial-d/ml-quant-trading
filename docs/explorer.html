@@ -43,80 +43,80 @@ section{scroll-margin-top:14px}
 #audit-rows ul{margin:6px 0;padding-left:24px}
 #audit-rows{display:grid;gap:8px;padding-left:22px;font-variant-numeric:tabular-nums}
 </style>
-<nav><a href="./">MLQUANT / LAB</a><a href="paper.html">Paper ↗</a><a href="https://github.com/initial-d/ml-quant-trading">GitHub ↗</a></nav>
+<nav><a href="./">MLQUANT / LAB</a><a href="paper.html" data-zh-href="paper.zh-CN.html" data-zh="论文 ↗">Paper ↗</a><a href="https://github.com/initial-d/ml-quant-trading">GitHub ↗</a><a id="language" lang="zh-CN" hreflang="zh-CN" href="?lang=zh-CN">简体中文</a></nav>
 <main>
-<h1>What changes a backtest?</h1>
-<p>Change one assumption at a time. These checks extend the research code. The paper’s A-share models and proprietary data are outside this experiment.</p>
-<p><a href="#factor-audit">Try the factor audit ↓</a></p>
+<h1 data-zh="哪些因素会改变回测结果？">What changes a backtest?</h1>
+<p data-zh="每次只改一个假设，观察结果如何变化。这些示例是对研究代码的扩展，未使用论文中的 A 股模型和专有数据。">Change one assumption at a time. These checks extend the research code. The paper’s A-share models and proprietary data are outside this experiment.</p>
+<p><a href="#factor-audit" data-zh="试用因子审计 ↓">Try the factor audit ↓</a></p>
 <section id="factor-audit">
-<header><small>Tool / Synthetic CSV fixture</small></header>
-<h2>Audit a factor export before trusting its ranks</h2>
-<p>Ticker 001 is blocked on January 2. Ticker 003 has no quote that day. Use a two-row trailing window to see what carries into January 3, and how filtering the signal-date universe changes a percentile rank. Expand a flagged score to see the exact dates in its window.</p>
-<label><input type="checkbox" id="audit-filter" checked> Exclude blocked or missing-price rows from daily rankings</label>
-<aside id="audit-summary" aria-live="polite">Loading the synthetic fixture…</aside>
+<header><small data-zh="工具 / 合成 CSV 样例">Tool / Synthetic CSV fixture</small></header>
+<h2 data-zh="先审计导出的因子，再解读排名">Audit a factor export before trusting its ranks</h2>
+<p data-zh="1 月 2 日，证券 001 不可交易，证券 003 缺少报价。查看最近两行数据组成的窗口，看看哪些问题会影响 1 月 3 日，以及筛选信号日的证券池如何改变百分位排名。展开带标记的分数可查看窗口内的具体日期。">Ticker 001 is blocked on January 2. Ticker 003 has no quote that day. Use a two-row trailing window to see what carries into January 3, and how filtering the signal-date universe changes a percentile rank. Expand a flagged score to see the exact dates in its window.</p>
+<label><input type="checkbox" id="audit-filter" checked> <span data-zh="计算每日排名时排除不可交易或缺少价格的记录">Exclude blocked or missing-price rows from daily rankings</span></label>
+<aside id="audit-summary" aria-live="polite" data-zh="正在加载合成数据…">Loading the synthetic fixture…</aside>
 <ul id="audit-rows"></ul>
-<p class="note">Flags identify windows to inspect, not proof that external code used a blocked price. The example uses fixed synthetic files and sends no user data. For your own exports, run the CLI locally.</p>
+<p class="note" data-zh="标记提示哪些窗口需要检查，不能据此断定外部代码使用了不可交易时的价格。本例使用固定的合成文件，不会发送用户数据。如需检查自己的文件，请在本地运行命令行工具。">Flags identify windows to inspect, not proof that external code used a blocked price. The example uses fixed synthetic files and sends no user data. For your own exports, run the CLI locally.</p>
 <div class="links">
-<a href="assets/factor-audit/quotes.csv" download>Download quotes.csv</a>
-<a href="assets/factor-audit/factors.csv" download>Download factors.csv</a>
-<a href="https://pypi.org/project/mlquantx/">PyPI package</a>
-<button class="share" id="audit-share" aria-label="Copy link to this factor audit setting" disabled>Copy link</button>
+<a href="assets/factor-audit/quotes.csv" download data-zh="下载 quotes.csv">Download quotes.csv</a>
+<a href="assets/factor-audit/factors.csv" download data-zh="下载 factors.csv">Download factors.csv</a>
+<a href="https://pypi.org/project/mlquantx/" data-zh="PyPI 软件包">PyPI package</a>
+<button class="share" id="audit-share" aria-label="Copy link to this factor audit setting" data-zh-label="复制因子审计设置链接" disabled data-zh="复制链接">Copy link</button>
 </div>
-<p class="note">Save both CSVs in the same folder, then run these commands there.</p>
+<p class="note" data-zh="将两个 CSV 文件保存在同一目录下，然后在该目录运行以下命令。">Save both CSVs in the same folder, then run these commands there.</p>
 <pre><code id="audit-command">python -m pip install "mlquantx&gt;=0.6.0"
 mlquant factor-audit --prices quotes.csv --factors factors.csv --window 2 --json-out -</code></pre>
-<button type="button" id="audit-copy-command">Copy commands</button>
+<button type="button" id="audit-copy-command" data-zh="复制命令">Copy commands</button>
 <span class="note" id="audit-copy-status" role="status"></span>
 </section>
 <section id="costs">
-<header><small>01 / Public data · 20 ETFs</small><small>2021–2024 · Linux run 1</small></header>
-<h2>How much does turnover cost?</h2>
-<p>Choose one of four recorded costs per unit of absolute target change. The portfolio targets stay fixed. The 7 bps case combines 5 bps of fees with 2 bps of slippage.</p>
-<div class="controls"><div id="rates" role="group" aria-label="Effective cost"></div>
-<select id="metric" aria-label="Metric"><option value="ann_return">Annualized return</option><option value="max_dd">Maximum drawdown</option><option value="final_equity">Final wealth per $1</option><option value="turnover">Daily turnover</option></select></div>
+<header><small data-zh="01 / 公开数据 · 20 只 ETF">01 / Public data · 20 ETFs</small><small data-zh="2021–2024 · Linux 第 1 次运行">2021–2024 · Linux run 1</small></header>
+<h2 data-zh="换手会产生多少成本？">How much does turnover cost?</h2>
+<p data-zh="选择四档已记录的费率之一。每档都按目标权重变动的绝对值计费，目标权重序列保持不变。7 个基点包含 5 个基点的手续费和 2 个基点的滑点。1 个基点等于 0.01%。">Choose one of four recorded costs per unit of absolute target change. The portfolio targets stay fixed. The 7 bps case combines 5 bps of fees with 2 bps of slippage.</p>
+<div class="controls"><div id="rates" role="group" aria-label="Effective cost" data-zh-label="实际费率"></div>
+<select id="metric" aria-label="Metric" data-zh-label="指标"><option value="ann_return" data-zh="年化收益率">Annualized return</option><option value="max_dd" data-zh="最大回撤">Maximum drawdown</option><option value="final_equity" data-zh="每投入 1 美元的期末资产">Final wealth per $1</option><option value="turnover" data-zh="日均换手率">Daily turnover</option></select></div>
 <div id="plot" aria-live="polite"></div>
 <aside id="readout"></aside>
-<p class="note">Fixed universe, 1,005 dates. Drawdown is a loss magnitude. Turnover is half the absolute target change, averaged after entry. No impact or tax model. Refetches differed across runs. No investment inference.</p>
+<p class="note" data-zh="固定证券池，共 1,005 个交易日。回撤按损失幅度表示。换手率取目标权重变动绝对值之和的一半，再对建仓后的各日求平均。未模拟市场冲击和税费。多次重新获取的数据存在差异。请勿据此作出投资判断。">Fixed universe, 1,005 dates. Drawdown is a loss magnitude. Turnover is half the absolute target change, averaged after entry. No impact or tax model. Refetches differed across runs. No investment inference.</p>
 <div class="links">
-<a href="audits/etf20-20261213/cost_sensitivity.csv" download>Download 12 observations</a>
-<a href="validation_yfinance_cross_market_5_20261206.html">Protocol &amp; limitations</a>
-<a href="https://colab.research.google.com/github/initial-d/ml-quant-trading/blob/main/notebooks/etf_costs.ipynb">Check in Colab</a>
-<button class="share" aria-label="Copy link to these cost settings">Copy link</button>
+<a href="audits/etf20-20261213/cost_sensitivity.csv" download data-zh="下载 12 条观测记录">Download 12 observations</a>
+<a href="validation_yfinance_cross_market_5_20261206.html" data-zh="实验方案与局限">Protocol &amp; limitations</a>
+<a href="https://colab.research.google.com/github/initial-d/ml-quant-trading/blob/main/notebooks/etf_costs.ipynb" data-zh="在 Colab 中验证">Check in Colab</a>
+<button class="share" aria-label="Copy link to these cost settings" data-zh-label="复制成本设置链接" data-zh="复制链接">Copy link</button>
 </div>
 </section>
 <section id="window">
-<header><small>02 / Synthetic arithmetic</small><a lang="zh-CN" href="mask-first-example.zh-CN.html">中文算例 ↗</a></header>
-<h2>Which prices count on day 4?</h2>
-<p>Day 3 hits an assumed price limit. We hide that day’s factor output. Does its close still enter the three-day mean on day 4?</p>
+<header><small data-zh="02 / 合成数据算例">02 / Synthetic arithmetic</small><a lang="zh-CN" href="mask-first-example.zh-CN.html" data-zh-href="mask-first-example.html" data-zh="English example ↗">中文算例 ↗</a></header>
+<h2 data-zh="第 4 天的均值包含哪些价格？">Which prices count on day 4?</h2>
+<p data-zh="假设第 3 天触及涨跌停限制，我们隐藏当天的因子输出。计算第 4 天的三日均价时，还要计入第 3 天的收盘价吗？">Day 3 hits an assumed price limit. We hide that day’s factor output. Does its close still enter the three-day mean on day 4?</p>
 <div class="days">
-  <div>Day 1<b>100</b>Outside</div>
-  <div>Day 2<b>100</b>Used</div>
-  <div id="third">Day 3<b>110</b><span id="policy"></span></div>
-  <div>Day 4<b>102</b>Used</div>
+  <div><span data-zh="第 1 天">Day 1</span><b>100</b><span data-zh="窗口外">Outside</span></div>
+  <div><span data-zh="第 2 天">Day 2</span><b>100</b><span data-zh="计入">Used</span></div>
+  <div id="third"><span data-zh="第 3 天">Day 3</span><b>110</b><span id="policy"></span></div>
+  <div><span data-zh="第 4 天">Day 4</span><b>102</b><span data-zh="计入">Used</span></div>
 </div>
-<label><input type="checkbox" checked id="mask"> Exclude day 3 from the inputs</label>
+<label><input type="checkbox" checked id="mask"> <span data-zh="从输入中排除第 3 天">Exclude day 3 from the inputs</span></label>
 <aside id="mean" aria-live="polite"></aside>
-<p class="note">The window always covers days 2–4. Only the included prices count toward the divisor. This rule applies to factor inputs, not to the valuation of a holding.</p>
+<p class="note" data-zh="窗口始终覆盖第 2 至第 4 天。分母只统计计入均值的价格个数。此规则仅用于因子输入，不适用于持仓估值。">The window always covers days 2–4. Only the included prices count toward the divisor. This rule applies to factor inputs, not to the valuation of a holding.</p>
 <div class="links">
-<a href="mask-first-example.html">See the calculation</a>
-<a href="https://github.com/initial-d/ml-quant-trading/blob/main/scripts/reproduce_mask_first_example.py">Check the PyTorch code</a>
-<a href="https://github.com/initial-d/ml-quant-trading">Star on GitHub ↗</a>
-<button class="share" aria-label="Copy link to this rolling window">Copy link</button>
+<a href="mask-first-example.html" data-zh-href="mask-first-example.zh-CN.html" data-zh="查看计算过程">See the calculation</a>
+<a href="https://github.com/initial-d/ml-quant-trading/blob/main/scripts/reproduce_mask_first_example.py" data-zh="查看 PyTorch 代码">Check the PyTorch code</a>
+<a href="https://github.com/initial-d/ml-quant-trading" data-zh="在 GitHub 上加星 ↗">Star on GitHub ↗</a>
+<button class="share" aria-label="Copy link to this rolling window" data-zh-label="复制滚动窗口设置链接" data-zh="复制链接">Copy link</button>
 </div>
 </section>
 <section id="sale">
-<small>03 / Synthetic accounting · zero fees</small>
-<h2>Can a blocked sale fund a purchase?</h2>
-<p>Start with $1 in A. At unchanged prices, request a switch to B. The next day A loses 10% and B gains 10%.</p>
-<label><input type="checkbox" checked id="lock"> Block the sale of A on the switch date</label>
+<small data-zh="03 / 模拟记账 · 零手续费">03 / Synthetic accounting · zero fees</small>
+<h2 data-zh="卖出受阻时，还有资金买入吗？">Can a blocked sale fund a purchase?</h2>
+<p data-zh="初始持有价值 1 美元的 A。在价格不变时申请将持仓全部换成 B。次日 A 下跌 10%，B 上涨 10%。">Start with $1 in A. At unchanged prices, request a switch to B. The next day A loses 10% and B gains 10%.</p>
+<label><input type="checkbox" checked id="lock"> <span data-zh="调仓当天禁止卖出 A">Block the sale of A on the switch date</span></label>
 <aside id="wealth" aria-live="polite"></aside>
 <div class="links">
-<a href="constrained_backtest.html">Inspect the accounting rules</a>
-<button class="share" aria-label="Copy link to this sale example">Copy link</button>
+<a href="constrained_backtest.html" data-zh="查看记账规则">Inspect the accounting rules</a>
+<button class="share" aria-label="Copy link to this sale example" data-zh-label="复制卖出示例设置链接" data-zh="复制链接">Copy link</button>
 </div>
 </section>
 </main>
-<footer>Research diagnostics only · No orders, live prices or simulated market forecasts.</footer>
+<footer data-zh="仅供研究诊断 · 不涉及下单、实时行情或模拟市场预测。">Research diagnostics only · No orders, live prices or simulated market forecasts.</footer>
 <script>
 const rows = [
   {
@@ -217,8 +217,25 @@ const rows = [
   }
 ];
 const byId = id => document.getElementById(id);
-const names = {equal_weight:"Equal weight",momentum_20:"20-day momentum",alpha101_mean:"Alpha101 mean"};
 const params = new URLSearchParams(location.search);
+const zh = params.get("lang") === "zh-CN";
+const text = (en, cn) => zh ? cn : en;
+const language = byId("language");
+if (zh) {
+  document.documentElement.lang = "zh-CN";
+  document.title = document.querySelector("h1").dataset.zh + " · MLQuant";
+  for (const el of document.querySelectorAll("[data-zh]")) el.textContent = el.dataset.zh;
+  for (const el of document.querySelectorAll("[data-zh-label]")) el.setAttribute("aria-label", el.dataset.zhLabel);
+  for (const el of document.querySelectorAll("[data-zh-href]")) el.href = el.dataset.zhHref;
+  language.lang = language.hreflang = "en";
+  document.querySelector("#window header a").lang = "en";
+  language.textContent = "English";
+}
+const names = {
+  equal_weight: text("Equal weight", "等权"),
+  momentum_20: text("20-day momentum", "20 日动量"),
+  alpha101_mean: text("Alpha101 mean", "Alpha101 均值")
+};
 const rates = [0,7,15,30];
 let rate = rates.find(value => String(value) === params.get("bps")) ?? 7;
 const metricSelect = byId("metric");
@@ -227,20 +244,35 @@ if (Array.from(metricSelect.options).some(option => option.value === params.get(
 }
 byId("mask").checked = params.get("mask") !== "0";
 byId("lock").checked = params.get("lock") !== "0";
+byId("audit-filter").checked = params.get("filter") !== "0";
+function updateLanguageLink() {
+  const url = new URL(location.href);
+  if (zh) url.searchParams.delete("lang");
+  else url.searchParams.set("lang", "zh-CN");
+  url.searchParams.set("bps", rate);
+  url.searchParams.set("metric", metricSelect.value);
+  for (const [key, id] of [["mask", "mask"], ["lock", "lock"], ["filter", "audit-filter"]]) {
+    url.searchParams.set(key, Number(byId(id).checked));
+  }
+  language.href = url.href;
+}
+document.addEventListener("change", updateLanguageLink);
+window.addEventListener("hashchange", updateLanguageLink);
+updateLanguageLink();
 for(const value of rates){
   const button=document.createElement("button");
-  button.textContent=value+" bps";
-  button.onclick=()=>{rate=value; draw()};
+  button.textContent=value + text(" bps", " 基点");
+  button.onclick=()=>{rate=value; draw(); updateLanguageLink()};
   byId("rates").append(button," ");
 }
 function draw(){
   for(const b of byId("rates").children) b.setAttribute("aria-pressed",parseInt(b.textContent)===rate);
   const metric=byId("metric").value;
   const [lo,hi,caption]={
-    ann_return:[-.55,.1,"The two rotation baselines change sign between 0 and 7 bps. Equal weight changes little because this engine charges changes in targets and ignores drift."],
-    turnover:[0,.6,"The weights are frozen, so turnover stays the same at every cost."],
-    max_dd:[0,1,"Longer bars indicate a larger peak-to-trough loss."],
-    final_equity:[0,1.4,"Values below $1 finish below starting wealth. This is cumulative over four years."]
+    ann_return:[-.55,.1,text("The two rotation baselines change sign between 0 and 7 bps. Equal weight changes little because this engine charges changes in targets and ignores drift.", "费率从 0 升至 7 个基点时，两种轮动基线的年化收益率由正转负。由于引擎只对目标权重的变动计费，忽略持仓权重漂移，等权基线的变化很小。")],
+    turnover:[0,.6,text("The weights are frozen, so turnover stays the same at every cost.", "目标权重序列固定，因此各档费率下的换手率相同。")],
+    max_dd:[0,1,text("Longer bars indicate a larger peak-to-trough loss.", "条形越长，从峰值到谷底的损失越大。")],
+    final_equity:[0,1.4,text("Values below $1 finish below starting wealth. This is cumulative over four years.", "数值低于 1 美元表示期末资产低于初始投入。这里显示的是四年的累计结果。")]
   }[metric];
   const pos=v=>100*(v-lo)/(hi-lo);
   byId("plot").replaceChildren();
@@ -255,9 +287,14 @@ function draw(){
 }
 function examples(){
   byId("third").classList.toggle("excluded", byId("mask").checked);
-  byId("policy").textContent = byId("mask").checked ? "Excluded" : "Used";
-  byId("mean").textContent=byId("mask").checked?"Day 4 mean = (100 + 102) / 2 = 101.":"Day 4 mean = (100 + 110 + 102) / 3 = 104.";
-  byId("wealth").textContent=byId("lock").checked?"Still holding A. No cash for B. Final wealth = $0.90.":"Fully switched to B. Final wealth = $1.10.";
+  byId("policy").textContent = byId("mask").checked ? text("Excluded", "排除") : text("Used", "计入");
+  const formula = byId("mask").checked ? "(100 + 102) / 2 = 101" : "(100 + 110 + 102) / 3 = 104";
+  byId("mean").textContent = text("Day 4 mean", "第 4 天均值") + " = " + formula + text(".", "。");
+  const locked = byId("lock").checked;
+  const holding = locked
+    ? text("Still holding A. No cash for B.", "仍持有 A，没有可用资金买入 B。")
+    : text("Fully switched to B.", "已全部换成 B。");
+  byId("wealth").textContent = holding + text(" Final wealth", "期末资产") + " = " + (locked ? "$0.90" : "$1.10") + text(".", "。");
 }
 for (const button of document.querySelectorAll(".share")) {
   button.onclick = async () => {
@@ -270,13 +307,14 @@ for (const button of document.querySelectorAll(".share")) {
     };
     const url = new URL(location.pathname, location.href);
     url.search = new URLSearchParams(settings[section]);
+    if (zh) url.searchParams.set("lang", "zh-CN");
     url.hash = section;
     try {
       await navigator.clipboard.writeText(url.href);
-      button.textContent = "Copied!";
-      setTimeout(() => { button.textContent = "Copy link"; }, 1800);
+      button.textContent = text("Copied!", "已复制！");
+      setTimeout(() => { button.textContent = text("Copy link", "复制链接"); }, 1800);
     } catch {
-      window.prompt("Copy this link", url.href);
+      window.prompt(text("Copy this link", "复制此链接"), url.href);
     }
   };
 }
@@ -285,7 +323,7 @@ byId("audit-copy-command").onclick = async () => {
   const status = byId("audit-copy-status");
   try {
     await navigator.clipboard.writeText(code.textContent);
-    status.textContent = "Commands copied.";
+    status.textContent = text("Commands copied.", "已复制命令。");
   } catch {
     const selection = window.getSelection();
     if (selection) {
@@ -294,7 +332,7 @@ byId("audit-copy-command").onclick = async () => {
       selection.removeAllRanges();
       selection.addRange(range);
     }
-    status.textContent = "Clipboard unavailable. Copy the commands from the code block above.";
+    status.textContent = text("Clipboard unavailable. Copy the commands from the code block above.", "剪贴板不可用，请手动复制上方代码块中的命令。");
   }
 };
 byId("metric").onchange=draw;
@@ -328,16 +366,20 @@ async function auditExample() {
   const eligible = rows.filter(row => row.eligible);
   const changed = eligible.filter(row => Math.abs(percentile(row, rows) - percentile(row, eligible)) > 1e-12);
   const filter = byId("audit-filter");
-  filter.checked = params.get("filter") !== "0";
   function renderAudit() {
-    byId("audit-summary").textContent = `${rows.length} scores · ${rows.filter(r => r.blocked).length} blocked-window flags · ${rows.filter(r => r.missing).length} missing-window flag · ${changed.length} eligible rank change when filtered`;
+    byId("audit-summary").textContent = [
+      rows.length + text(" scores", " 个分数"),
+      rows.filter(r => r.blocked).length + text(" blocked-window flags", " 个窗口含不可交易记录"),
+      rows.filter(r => r.missing).length + text(" missing-window flag", " 个窗口缺少报价"),
+      changed.length + text(" eligible rank change when filtered", " 条合格记录的排名在筛选后发生变化")
+    ].join(" · ");
     const openRows = new Set(Array.from(byId("audit-rows").querySelectorAll("details[open]"), details => details.dataset.key));
     const result = rows.map(row => {
       const li = document.createElement("li");
       const before = percentile(row, rows).toFixed(2);
-      const after = row.eligible ? percentile(row, eligible).toFixed(2) : "excluded";
-      const flags = [row.blocked && "blocked input in window", row.missing && "missing quote in window"].filter(Boolean);
-      const label = `${row.date} · ${row.ticker} · rank ${filter.checked ? `${before} → ${after}` : before}${flags.length ? ` · ${flags.join(", ")}` : ""}`;
+      const after = row.eligible ? percentile(row, eligible).toFixed(2) : text("excluded", "已排除");
+      const flags = [row.blocked && text("blocked input in window", "窗口内有不可交易的记录"), row.missing && text("missing quote in window", "窗口内缺少报价")].filter(Boolean);
+      const label = `${row.date} · ${row.ticker} · ${text("rank", "百分位排名")} ${filter.checked ? `${before} → ${after}` : before}${flags.length ? ` · ${flags.join(text(", ", "、"))}` : ""}`;
       if (!flags.length) {
         li.textContent = label;
         return li;
@@ -350,8 +392,8 @@ async function auditExample() {
       const evidence = document.createElement("ul");
       for (const {day, quote} of row.window) {
         const entry = document.createElement("li");
-        const price = quote?.close ? `close ${quote.close}` : "missing quote";
-        entry.textContent = `${day} · ${price}${quote?.blocked ? " · blocked" : ""}`;
+        const price = quote?.close ? text("close ", "收盘价 ") + quote.close : text("missing quote", "缺少报价");
+        entry.textContent = `${day} · ${price}${quote?.blocked ? text(" · blocked", " · 不可交易") : ""}`;
         evidence.append(entry);
       }
       details.append(summary, evidence);
@@ -365,7 +407,7 @@ async function auditExample() {
   byId("audit-share").disabled = false;
 }
 auditExample().catch(() => {
-  byId("audit-summary").textContent = "The synthetic files could not be loaded. Try the downloadable CSVs in the local CLI.";
+  byId("audit-summary").textContent = text("The synthetic files could not be loaded. Try the downloadable CSVs in the local CLI.", "无法加载合成数据文件。请下载 CSV 文件，在本地用命令行工具检查。");
   byId("audit-filter").disabled = true;
 });
 </script>
