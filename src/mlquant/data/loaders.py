@@ -67,10 +67,13 @@ def load_ochlv_csv(
     Parameters
     ----------
     path : str | Path
-        Path to a tab-separated (or ``sep`` separated) file with at least
-        ``TRADE_DT`` and ``S_INFO_WINDCODE`` columns plus OCHLV fields.
+        Path to a file with ``TRADE_DT`` and ``S_INFO_WINDCODE`` columns plus OCHLV fields.
+    sep : str, optional
+        Field delimiter. Defaults to a tab. Use ``sep=","`` for a comma-separated file.
     universe : sequence of str, optional
-        If given, restrict to this set of tickers before pivoting.
+        Restrict to these tickers before pivoting. The loader keeps the first six
+        characters of each ``S_INFO_WINDCODE`` before filtering, so use ``"600000"``
+        to select ``"600000.SH"``.
     device : torch device or str
         Where to allocate the resulting tensors.
     """
