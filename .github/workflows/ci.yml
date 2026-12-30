@@ -23,6 +23,19 @@ permissions:
   contents: read
 
 jobs:
+  windows-archived-grid:
+    name: Replay archived 20-ETF grid on Windows
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+
+      - name: Replay the saved cost grid
+        run: python scripts/replay_archived_cost_grid.py
+
   wheel-smoke:
     name: Install wheel and run packaged demo
     runs-on: ubuntu-24.04
