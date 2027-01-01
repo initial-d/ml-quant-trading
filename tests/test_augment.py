@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import torch
+import pytest
 
 from mlquant.training.augment import GBMAugmentConfig, gbm_augment
 
@@ -39,3 +40,19 @@ def test_invalid_block_raises():
         pass
     else:
         raise AssertionError("expected ValueError for block_size > T")
+
+
+def test_masked_nonfinite_history_is_ignored():
+    log_r = torch.tensor([[0.01, float("nan")], [0.02, 0.03], [0.03, 0.04]])
+    mask = torch.tensor([[True, False], [True, True], [True, True]])
+    aug, aug_mask = gbm_augment(log_r, mask, GBMAugmentConfig(n_synthetic=2, block_size=2, seed=4))
+    assert torch.isfinite(aug).all()
+    assert aug_mask.all()
+
+
+def test_invalid_mask_and_synthetic_count_raise():
+    log_r = torch.zeros((10, 2))
+    with pytest.raises(ValueError, match="mask must be bool"):
+        gbm_augment(log_r, torch.ones_like(log_r), GBMAugmentConfig())
+    with pytest.raises(ValueError, match="n_synthetic"):
+        gbm_augment(log_r, torch.ones_like(log_r, dtype=torch.bool), GBMAugmentConfig(n_synthetic=0))

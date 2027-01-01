@@ -61,6 +61,12 @@ def gbm_augment(
     cfg = cfg or GBMAugmentConfig()
     if log_returns.dim() != 2:
         raise ValueError("log_returns must be [T, N]")
+    if mask.shape != log_returns.shape or mask.device != log_returns.device:
+        raise ValueError("mask must share log_returns shape and device")
+    if mask.dtype != torch.bool:
+        raise ValueError("mask must be bool")
+    if cfg.n_synthetic < 1:
+        raise ValueError("n_synthetic must be positive")
 
     T, N = log_returns.shape
     if cfg.block_size <= 0 or cfg.block_size > T:
@@ -68,21 +74,39 @@ def gbm_augment(
 
     gen = torch.Generator(device=log_returns.device).manual_seed(cfg.seed)
 
-    # Per-stock μ, σ from the masked history.
-    m = mask.float()
+    # Per-stock μ, σ from finite, tradable history.  ``where`` is important
+    # here because multiplying a masked NaN by zero still produces NaN.
+    valid = mask & torch.isfinite(log_returns)
+    m = valid.float()
+    safe_returns = torch.where(valid, log_returns, torch.zeros_like(log_returns))
     counts = m.sum(dim=0).clamp_min(2)
-    mu  = (log_returns * m).sum(dim=0) / counts                          # [N]
-    var = (((log_returns - mu) * m) ** 2).sum(dim=0) / (counts - 1)
+    mu  = (safe_returns * m).sum(dim=0) / counts                          # [N]
+    var = (((safe_returns - mu) * m) ** 2).sum(dim=0) / (counts - 1)
     sigma = var.clamp_min(1e-12).sqrt()                                  # [N]
 
     out_T = cfg.n_synthetic * T
     out = torch.empty((out_T, N), dtype=log_returns.dtype, device=log_returns.device)
 
-    # Block-bootstrap eps: draw block-aligned standardised innovations.
+    # Block-bootstrap standardised innovations independently per stock.  The
+    # valid observations are compacted before sampling so halted/NaN rows do
+    # not break a sampled block or leak zero-filled placeholders into it.
     n_blocks = (out_T + cfg.block_size - 1) // cfg.block_size
-    eps = torch.randn((n_blocks * cfg.block_size, N), generator=gen,
-                      dtype=log_returns.dtype, device=log_returns.device)
-    eps = eps[:out_T]
+    eps = torch.empty((out_T, N), dtype=log_returns.dtype, device=log_returns.device)
+    for stock in range(N):
+        history = ((safe_returns[:, stock] - mu[stock]) / sigma[stock])[valid[:, stock]]
+        if history.numel() == 0:
+            eps[:, stock] = torch.randn(out_T, generator=gen, dtype=log_returns.dtype,
+                                        device=log_returns.device)
+            continue
+        if history.numel() < cfg.block_size:
+            indices = torch.randint(history.numel(), (out_T,), generator=gen,
+                                    device=log_returns.device)
+            eps[:, stock] = history[indices]
+            continue
+        starts = torch.randint(history.numel() - cfg.block_size + 1, (n_blocks,),
+                               generator=gen, device=log_returns.device)
+        blocks = torch.stack([history[start:start + cfg.block_size] for start in starts])
+        eps[:, stock] = blocks.reshape(-1)[:out_T]
 
     out[:] = mu.unsqueeze(0) + sigma.unsqueeze(0) * eps
     aug_mask = torch.ones_like(out, dtype=torch.bool)
